@@ -48,6 +48,7 @@ class DashboardAnalyticsOut(BaseModel):
     priority_distribution: PriorityDistOut
     category_breakdown: list[CategoryBreakdownOut]
     daily_trends: list[TrendPointOut]
+    weekly_trends: list[TrendPointOut]
     is_demo_data: bool = True
 
 

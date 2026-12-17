@@ -145,6 +145,29 @@ def create_category(
     )
 
 
+@router.delete("/categories/{category_id}")
+def delete_category(
+    category_id: str,
+    _: User = Depends(require_roles("Administrator")),
+    db: Session = Depends(get_db),
+) -> dict:
+    cat = db.query(Category).filter(Category.id == category_id).first()
+    if cat is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Category '{category_id}' not found.",
+        )
+    in_use = db.query(Grievance).filter(Grievance.category_name == cat.name).count()
+    if in_use > 0:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Cannot delete category '{cat.name}' because {in_use} grievance(s) reference it.",
+        )
+    db.delete(cat)
+    db.commit()
+    return {"message": f"Category '{cat.name}' deleted."}
+
+
 @router.post("/admin/reset-demo")
 def reset_demo_dataset(
     _: User = Depends(require_roles("Administrator")),

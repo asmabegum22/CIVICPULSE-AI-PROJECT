@@ -133,6 +133,33 @@ def get_dashboard_analytics(db: Session) -> DashboardAnalyticsOut:
             )
         )
 
+    # Compute 4-week rolling buckets ending on anchor_date
+    weekly_trends: list[TrendPointOut] = []
+    for week_offset in range(3, -1, -1):
+        win_end = anchor_date - timedelta(days=week_offset * 7)
+        win_start = win_end - timedelta(days=6)
+        wk_sub = [
+            g for g in grievances
+            if win_start <= g.created_at.date() <= win_end
+        ]
+        wk_res = [
+            g for g in grievances
+            if g.resolved_at and win_start <= g.resolved_at.date() <= win_end
+        ]
+        wk_crit = [
+            g for g in wk_sub if g.ai_analysis and g.ai_analysis.urgency == "Critical"
+        ]
+        wk_sents = [g.ai_analysis.sentiment_score for g in wk_sub if g.ai_analysis]
+        weekly_trends.append(
+            TrendPointOut(
+                date_label=f"{win_start.strftime('%b %d')}-{win_end.strftime('%d')}",
+                submitted=len(wk_sub),
+                resolved=len(wk_res),
+                critical=len(wk_crit),
+                avg_sentiment=round(sum(wk_sents) / len(wk_sents), 2) if wk_sents else 0.0,
+            )
+        )
+
     return DashboardAnalyticsOut(
         total_grievances=total,
         pending_grievances=pending_count,
@@ -146,6 +173,7 @@ def get_dashboard_analytics(db: Session) -> DashboardAnalyticsOut:
         priority_distribution=priority_dist,
         category_breakdown=cat_breakdown,
         daily_trends=trends,
+        weekly_trends=weekly_trends,
         is_demo_data=True,
     )
 

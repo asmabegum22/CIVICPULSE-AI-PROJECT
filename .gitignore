@@ -1,0 +1,22 @@
+# Environment & secrets
+.env
+*.env.local
+civicpulse-backend/.env
+
+# Local dev databases & uploads
+*.db
+*.sqlite
+*.sqlite3
+civicpulse-backend/uploads/*
+!civicpulse-backend/uploads/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Node / Angular
+node_modules/
+civicpulse-frontend/dist/
+civicpulse-frontend/.angular/

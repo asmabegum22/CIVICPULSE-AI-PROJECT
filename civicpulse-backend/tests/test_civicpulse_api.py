@@ -225,6 +225,8 @@ class TestFastApiIntegration(unittest.TestCase):
         self.assertEqual(code_dash, 200)
         self.assertGreaterEqual(dash["total_grievances"], 16)
         self.assertIn("distressed", dash["sentiment_distribution"])
+        self.assertIn("weekly_trends", dash)
+        self.assertEqual(len(dash["weekly_trends"]), 4)
 
         code_wards, wards = self._request("GET", "/analytics/wards")
         self.assertEqual(code_wards, 200)

@@ -137,7 +137,7 @@ The backend `app/services/ai_engine.py` implements **`CivicPulse-NLP-Baseline-v1
 | `GET` | `/api/v1/analytics/wards` | Public | Ward heatmap cells & transparent Civic Risk Scores |
 | `GET` | `/api/v1/analytics/hotspots` | Public | Emerging issue alerts & duplicate complaint clusters |
 | `GET/POST/PATCH` | `/api/v1/officers` | Public (GET) / Admin & Officer | Officer roster & availability management |
-| `GET/POST` | `/api/v1/categories` | Public (GET) / Admin | Civic category & SLA management |
+| `GET/POST/DELETE` | `/api/v1/categories` | Public (GET) / Admin | Civic category & SLA management |
 | `POST` | `/api/v1/admin/reset-demo` | Admin | Reset synthetic demo data cleanly |
 
 ---
@@ -156,3 +156,10 @@ cd civicpulse-frontend
 npm run build
 npm test -- --watch=false
 ```
+
+---
+
+## Team Information
+- **Team Name:** DEVNOVA (Solo Participant)
+- **Hackathon:** HackNorth VIT 2026
+- **Tagline:** *Innovating Today. Engineering Tomorrow.*

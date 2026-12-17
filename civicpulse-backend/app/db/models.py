@@ -2,6 +2,7 @@ from datetime import datetime, timezone
 from sqlalchemy import (
     JSON,
     Boolean,
+    CheckConstraint,
     DateTime,
     Float,
     ForeignKey,
@@ -56,6 +57,10 @@ class Category(Base):
 
 class Officer(Base):
     __tablename__ = "officers"
+    __table_args__ = (
+        CheckConstraint("max_capacity > 0", name="ck_officers_max_capacity_pos"),
+        CheckConstraint("sla_compliance_pct >= 0 AND sla_compliance_pct <= 100", name="ck_officers_sla_pct_range"),
+    )
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True)
     user_id: Mapped[str | None] = mapped_column(ForeignKey("users.id"), unique=True, nullable=True)
@@ -78,6 +83,10 @@ class Officer(Base):
 
 class Grievance(Base):
     __tablename__ = "grievances"
+    __table_args__ = (
+        CheckConstraint("sla_hours > 0", name="ck_grievances_sla_pos"),
+        CheckConstraint("upvotes >= 0", name="ck_grievances_upvotes_nonneg"),
+    )
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True)
     title: Mapped[str] = mapped_column(String(200), nullable=False)
@@ -119,6 +128,11 @@ class Grievance(Base):
 
 class AiAnalysisResult(Base):
     __tablename__ = "ai_analysis_results"
+    __table_args__ = (
+        CheckConstraint("priority_score >= 0 AND priority_score <= 100", name="ck_ai_priority_range"),
+        CheckConstraint("category_confidence >= 0 AND category_confidence <= 100", name="ck_ai_confidence_range"),
+        CheckConstraint("sentiment_score >= -1.0 AND sentiment_score <= 1.0", name="ck_ai_sentiment_range"),
+    )
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True)
     grievance_id: Mapped[str] = mapped_column(ForeignKey("grievances.id", ondelete="CASCADE"), unique=True, nullable=False)
