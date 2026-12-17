@@ -11,7 +11,7 @@ const USER_STORAGE_KEY = 'civicpulse_user';
 })
 export class AuthService {
   private readonly http = inject(HttpClient);
-  readonly apiBaseUrl = 'http://localhost:8000/api/v1';
+  readonly apiBaseUrl = 'http://https://civicpulse-ai-project.onrender.com/api/v1';
 
   private readonly tokenSignal = signal<string | null>(
     typeof localStorage !== 'undefined' ? localStorage.getItem(TOKEN_STORAGE_KEY) : null

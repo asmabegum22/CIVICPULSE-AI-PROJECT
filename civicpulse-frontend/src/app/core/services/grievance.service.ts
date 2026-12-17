@@ -88,8 +88,8 @@ export class GrievanceService {
   private readonly http = inject(HttpClient);
   private readonly aiNlp = inject(AiNlpService);
 
-  readonly apiBaseUrl = 'http://localhost:8000/api/v1';
-  readonly backendHost = 'http://localhost:8000';
+  readonly apiBaseUrl = 'http://https://civicpulse-ai-project.onrender.com/api/v1';
+  readonly backendHost = 'http://https://civicpulse-ai-project.onrender.com';
 
   readonly backendOnline = signal<boolean>(false);
   readonly databaseMode = signal<string>('offline-fallback');

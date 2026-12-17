@@ -48,7 +48,7 @@ const HIGH_TRIGGERS = ['overflowing', 'sewage', 'pothole', 'cave-in', 'unsafe', 
 })
 export class AiNlpService {
   private readonly http = inject(HttpClient);
-  private readonly apiBaseUrl = 'http://localhost:8000/api/v1';
+  private readonly apiBaseUrl = 'http://https://civicpulse-ai-project.onrender.com/api/v1';
 
   async analyzeRemote(
     title: string,
