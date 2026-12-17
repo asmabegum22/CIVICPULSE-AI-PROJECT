@@ -74,9 +74,9 @@ cd civicpulse-backend
 uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-- **Interactive Swagger API Docs:** http://localhost:8000/docs  
-- **ReDoc API Docs:** http://localhost:8000/redoc  
-- **Health Check:** http://localhost:8000/api/v1/health  
+- **Interactive Swagger API Docs:** https://civicpulse-ai-project.onrender.com/docs  
+- **ReDoc API Docs:** https://civicpulse-ai-project.onrender.com/redoc  
+- **Health Check:** https://civicpulse-ai-project.onrender.com/api/v1/health  
 
 ---
 
