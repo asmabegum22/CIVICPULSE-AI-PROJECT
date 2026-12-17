@@ -73,3 +73,285 @@
   .desktop-table-card { display: none; }
   .mobile-cards { display: flex; }
 }
+
+
+
+
+/* Grievance Submission & AI Preview — Mobile */
+@media (max-width: 600px) {
+  .receipt-title {
+    font-size: 1.05rem;
+    overflow-wrap: anywhere;
+  }
+
+  .receipt-top {
+    gap: 10px;
+  }
+
+  .receipt-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .receipt-actions button {
+    width: 100%;
+  }
+
+  .form-footer {
+    justify-content: stretch;
+  }
+
+  .form-footer button {
+    width: 100%;
+  }
+
+  .file-row {
+    min-width: 0;
+  }
+
+  .upload-thumb {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .dup-item,
+  .preview-reasoning,
+  .pv-dept,
+  .pv-sub {
+    overflow-wrap: anywhere;
+  }
+
+  .preview-block {
+    min-width: 0;
+  }
+
+  .preview-empty {
+    padding: 24px 12px;
+  }
+}
+
+/* =====================================================
+   Grievance Management — Additional Mobile Improvements
+   ===================================================== */
+
+.results-bar {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.summary-cell {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.officer-cell {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.m-card {
+  min-width: 0;
+}
+
+.m-title {
+  overflow-wrap: anywhere;
+}
+
+.m-top,
+.m-foot {
+  flex-wrap: wrap;
+}
+
+.m-foot .cp-btn {
+  flex: 0 1 auto;
+}
+
+@media (max-width: 600px) {
+  .quick-tabs {
+    gap: 7px;
+  }
+
+  .tab-pill {
+    padding: 8px 11px;
+    font-size: 0.76rem;
+  }
+
+  .results-bar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .results-bar .cp-btn {
+    width: 100%;
+  }
+
+  .m-foot {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .m-foot .cp-btn {
+    width: 100%;
+  }
+
+  .m-badges {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 380px) {
+  .tab-pill {
+    font-size: 0.72rem;
+    padding: 7px 9px;
+  }
+
+  .m-card {
+    padding: 12px;
+  }
+}
+/* Citizen Grievance Portal — Responsive Layout */
+
+.form-card,
+.ai-preview-card,
+.receipt-card {
+  min-width: 0;
+}
+
+.preset-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.form-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.form-grid > *,
+.preview-block {
+  min-width: 0;
+}
+
+.receipt-top {
+  flex-wrap: wrap;
+}
+
+.receipt-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.receipt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.file-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.upload-thumb {
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+@media (max-width: 768px) {
+  .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .form-grid .span-2 {
+    grid-column: auto;
+  }
+
+  .receipt-top {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .receipt-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .receipt-actions > * {
+    width: 100%;
+    text-align: center;
+  }
+
+  .form-footer {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .form-footer button {
+    width: 100%;
+    white-space: normal;
+  }
+
+  .preview-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cp-table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .cp-table {
+    min-width: 650px;
+  }
+
+  .file-row input[type="file"] {
+    max-width: 100%;
+  }
+
+  .pv-signals,
+  .dup-item,
+  .preview-reasoning,
+  .pv-dept,
+  .pv-sub {
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 480px) {
+  .preset-bar .cp-btn {
+    flex: 1 1 auto;
+  }
+
+  .receipt-title {
+    font-size: 1.05rem;
+    overflow-wrap: anywhere;
+  }
+
+  .cp-header-actions {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .cp-header-actions > * {
+    width: 100%;
+  }
+
+  .form-card,
+  .ai-preview-card {
+    padding: 12px;
+  }
+
+  .preview-empty {
+    padding: 24px 12px;
+  }
+}

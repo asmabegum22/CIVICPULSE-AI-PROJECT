@@ -1,3 +1,4 @@
+
 <div class="cp-page">
   <div class="cp-page-header">
     <div>
@@ -6,13 +7,19 @@
         Search, filter, inspect AI diagnostics, and assign municipal officers across {{ tabCounts().all }} tracked grievances.
       </p>
     </div>
+
     <div class="cp-header-actions">
-      <button type="button" class="cp-btn cp-btn-outline" (click)="exportCsv()">Export CSV</button>
-      <a routerLink="/submit" class="cp-btn cp-btn-teal">+ New Grievance</a>
+      <button type="button" class="cp-btn cp-btn-outline" (click)="exportCsv()">
+        Export CSV
+      </button>
+      <a routerLink="/submit" class="cp-btn cp-btn-teal">
+        + New Grievance
+      </a>
     </div>
   </div>
 
   <div class="cp-card filter-card">
+    <!-- Quick Filter Tabs -->
     <div class="quick-tabs">
       <button
         type="button"
@@ -22,6 +29,7 @@
       >
         All Issues <span class="cp-mono">{{ tabCounts().all }}</span>
       </button>
+
       <button
         type="button"
         class="tab-pill"
@@ -30,6 +38,7 @@
       >
         Critical <span class="cp-mono">{{ tabCounts().critical }}</span>
       </button>
+
       <button
         type="button"
         class="tab-pill"
@@ -38,6 +47,7 @@
       >
         Unassigned Queue <span class="cp-mono">{{ tabCounts().unassigned }}</span>
       </button>
+
       <button
         type="button"
         class="tab-pill"
@@ -46,6 +56,7 @@
       >
         Resolved <span class="cp-mono">{{ tabCounts().resolved }}</span>
       </button>
+
       @if (currentUser()) {
         <button
           type="button"
@@ -59,6 +70,7 @@
       }
     </div>
 
+    <!-- Search and Filters -->
     <div class="filters-grid">
       <div class="cp-field search-col">
         <label class="cp-label" for="gmSearch">Search Grievances</label>
@@ -162,16 +174,23 @@
       </div>
     </div>
 
+    <!-- Results Summary -->
     <div class="results-bar">
       <span>
         Showing <strong>{{ filteredGrievances().length }}</strong> matching grievances (Demo Dataset)
       </span>
-      <button type="button" class="cp-btn cp-btn-ghost cp-btn-sm" (click)="clearFilters()">
+
+      <button
+        type="button"
+        class="cp-btn cp-btn-ghost cp-btn-sm"
+        (click)="clearFilters()"
+      >
         Reset All Filters
       </button>
     </div>
   </div>
 
+  <!-- Desktop Grievance Table -->
   <div class="cp-card desktop-table-card">
     <div class="cp-table-wrap">
       <table class="cp-table">
@@ -186,28 +205,40 @@
             <th>Action</th>
           </tr>
         </thead>
+
         <tbody>
           @for (item of filteredGrievances(); track item.id) {
             <tr>
               <td class="summary-cell">
                 <div class="cp-mono id-text">{{ item.id }}</div>
                 <div class="title-text">{{ item.title }}</div>
+
                 <div class="kw-inline">
                   @for (kw of item.keywords.slice(0, 3); track kw) {
                     <span>#{{ kw }}</span>
                   }
                 </div>
               </td>
+
               <td>
                 <div class="cat-text">{{ item.category }}</div>
                 <div class="ward-text">{{ item.ward }}</div>
               </td>
+
               <td>
-                <app-urgency-badge [urgency]="item.urgency" [priorityScore]="item.priorityScore" />
+                <app-urgency-badge
+                  [urgency]="item.urgency"
+                  [priorityScore]="item.priorityScore"
+                />
               </td>
+
               <td>
-                <app-sentiment-pill [sentiment]="item.sentiment" [score]="item.sentimentScore" />
+                <app-sentiment-pill
+                  [sentiment]="item.sentiment"
+                  [score]="item.sentimentScore"
+                />
               </td>
+
               <td>
                 @if (canUpdateStatus()) {
                   <select
@@ -224,7 +255,11 @@
                   <app-status-badge [status]="item.status" />
                 }
               </td>
-              <td class="officer-cell">{{ officerName(item.assignedOfficerId, item.assignedOfficerName) }}</td>
+
+              <td class="officer-cell">
+                {{ officerName(item.assignedOfficerId, item.assignedOfficerName) }}
+              </td>
+
               <td>
                 <button
                   type="button"
@@ -245,26 +280,47 @@
         </tbody>
       </table>
     </div>
+
     @if (actionError()) {
-      <div class="cp-error-text" style="margin-top: 10px;">{{ actionError() }}</div>
+      <div class="cp-error-text" style="margin-top: 10px;">
+        {{ actionError() }}
+      </div>
     }
   </div>
 
+  <!-- Mobile Grievance Cards -->
   <div class="mobile-cards">
     @for (item of filteredGrievances(); track item.id) {
       <article class="cp-card m-card">
         <div class="m-top">
           <span class="cp-mono id-text">{{ item.id }}</span>
-          <app-urgency-badge [urgency]="item.urgency" [priorityScore]="item.priorityScore" />
+
+          <app-urgency-badge
+            [urgency]="item.urgency"
+            [priorityScore]="item.priorityScore"
+          />
         </div>
+
         <h3 class="m-title">{{ item.title }}</h3>
-        <div class="ward-text">{{ item.category }} • {{ item.ward }}</div>
+
+        <div class="ward-text">
+          {{ item.category }} • {{ item.ward }}
+        </div>
+
         <div class="m-badges">
           <app-status-badge [status]="item.status" />
-          <app-sentiment-pill [sentiment]="item.sentiment" [score]="item.sentimentScore" />
+
+          <app-sentiment-pill
+            [sentiment]="item.sentiment"
+            [score]="item.sentimentScore"
+          />
         </div>
+
         <div class="m-foot">
-          <span class="officer-cell">{{ officerName(item.assignedOfficerId, item.assignedOfficerName) }}</span>
+          <span class="officer-cell">
+            {{ officerName(item.assignedOfficerId, item.assignedOfficerName) }}
+          </span>
+
           <button
             type="button"
             class="cp-btn cp-btn-primary cp-btn-sm"
@@ -274,10 +330,15 @@
           </button>
         </div>
       </article>
+    } @empty {
+      <div class="cp-card empty-state">
+        No grievances match your current filters. Try resetting filters.
+      </div>
     }
   </div>
 </div>
 
+<!-- Grievance Detail Modal -->
 <app-grievance-detail-modal
   [grievanceId]="selectedGrievanceId()"
   (closed)="selectedGrievanceId.set(null)"

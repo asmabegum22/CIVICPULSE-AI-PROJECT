@@ -87,3 +87,194 @@
 }
 .preview-empty h3 { font-size: 1rem; }
 .preview-empty p { font-size: 0.83rem; max-width: 300px; }
+
+
+
+/* Grievance Submission & AI Preview — Mobile */
+@media (max-width: 600px) {
+  .receipt-title {
+    font-size: 1.05rem;
+    overflow-wrap: anywhere;
+  }
+
+  .receipt-top {
+    gap: 10px;
+  }
+
+  .receipt-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .receipt-actions button {
+    width: 100%;
+  }
+
+  .form-footer {
+    justify-content: stretch;
+  }
+
+  .form-footer button {
+    width: 100%;
+  }
+
+  .file-row {
+    min-width: 0;
+  }
+
+  .upload-thumb {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .dup-item,
+  .preview-reasoning,
+  .pv-dept,
+  .pv-sub {
+    overflow-wrap: anywhere;
+  }
+
+  .preview-block {
+    min-width: 0;
+  }
+
+  .preview-empty {
+    padding: 24px 12px;
+  }
+}
+
+/* Grievance Submission & AI Preview — Mobile Responsiveness */
+
+.preset-bar,
+.receipt-top,
+.receipt-actions,
+.file-row,
+.form-footer,
+.preview-block,
+.preview-split,
+.dup-alert {
+  min-width: 0;
+}
+
+.receipt-title,
+.dup-item,
+.preview-reasoning,
+.pv-dept,
+.pv-sub,
+.pv-cat {
+  overflow-wrap: anywhere;
+}
+
+.upload-thumb {
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.preview-empty p {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .span-2 {
+    grid-column: span 1;
+  }
+
+  .form-grid > * {
+    min-width: 0;
+  }
+
+  .form-footer {
+    justify-content: stretch;
+  }
+
+  .form-footer button {
+    width: 100%;
+  }
+
+  .receipt-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .receipt-actions button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .receipt-title {
+    font-size: 1.05rem;
+    overflow-wrap: anywhere;
+  }
+
+  .receipt-top {
+    gap: 10px;
+  }
+
+  .receipt-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .receipt-actions button {
+    width: 100%;
+  }
+
+  .form-footer {
+    justify-content: stretch;
+  }
+
+  .form-footer button {
+    width: 100%;
+  }
+
+  .file-row {
+    min-width: 0;
+  }
+
+  .upload-thumb {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .dup-item,
+  .preview-reasoning,
+  .pv-dept,
+  .pv-sub {
+    overflow-wrap: anywhere;
+  }
+
+  .preview-block {
+    min-width: 0;
+  }
+
+  .preview-empty {
+    padding: 24px 12px;
+  }
+
+  .preset-bar {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 380px) {
+  .preview-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .preview-block {
+    padding: 10px;
+  }
+
+  .preview-empty {
+    padding: 20px 10px;
+  }
+
+  .receipt-badges {
+    gap: 6px;
+  }
+}

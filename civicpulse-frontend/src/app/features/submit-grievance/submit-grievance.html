@@ -1,3 +1,4 @@
+
 <div class="cp-page">
   <div class="cp-page-header">
     <div>
@@ -6,6 +7,7 @@
         Submit a civic complaint with optional image evidence. CivicPulse AI classifies category, sentiment, priority, and checks for nearby duplicates.
       </p>
     </div>
+
     <div class="preset-bar">
       <span class="preset-label">Demo Presets:</span>
       @for (preset of samplePresets; track preset.label) {
@@ -26,6 +28,7 @@
             Category: <strong>{{ receipt.category }}</strong> • Routed to <strong>{{ receipt.department }}</strong> (SLA {{ receipt.slaHours }}h).
           </p>
         </div>
+
         <div class="receipt-badges">
           <app-urgency-badge [urgency]="receipt.urgency" [priorityScore]="receipt.priorityScore" />
           <app-sentiment-pill [sentiment]="receipt.sentiment" [score]="receipt.sentimentScore" />
@@ -232,6 +235,7 @@
         <h2 class="cp-card-title">Citizen Complaint Status Tracker</h2>
         <p class="cp-card-subtitle">Track submitted complaints by Tracking ID, AI-assigned priority, and municipal resolution progress</p>
       </div>
+
       <div class="cp-header-actions">
         <input
           type="search"
@@ -244,6 +248,7 @@
         <a routerLink="/grievances" class="cp-btn cp-btn-outline cp-btn-sm">View All</a>
       </div>
     </div>
+
     <div class="cp-table-wrap">
       <table class="cp-table">
         <thead>

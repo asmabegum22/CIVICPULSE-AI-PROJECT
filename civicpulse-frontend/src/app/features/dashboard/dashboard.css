@@ -67,3 +67,103 @@
 .wd-risk.hot { color: var(--cp-critical); background: var(--cp-critical-bg); }
 .wd-name { font-size: 0.76rem; color: var(--cp-text-secondary); }
 .wd-foot { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--cp-text-muted); }
+
+
+
+
+/* Dashboard mobile responsiveness */
+
+.cp-demo-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-width: 0;
+}
+
+.cp-demo-banner > div:first-child {
+  flex: 1 1 260px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cp-demo-banner .cp-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bar-chart {
+  min-width: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.bar-group {
+  min-width: 42px;
+}
+
+.sentiment-widget {
+  min-width: 0;
+}
+
+.ward-dist-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ward-dist-item {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 768px) {
+  .cp-demo-banner {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .cp-demo-banner .cp-header-actions {
+    width: 100%;
+  }
+
+  .cp-demo-banner .cp-header-actions .cp-btn {
+    flex: 1 1 140px;
+    text-align: center;
+  }
+
+  .cp-card-header {
+    flex-wrap: wrap;
+  }
+
+  .trend-controls {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .ward-dist-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .sentiment-widget {
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .sent-breakdown {
+    width: 100%;
+  }
+
+  .ward-dist-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cp-demo-banner .cp-header-actions .cp-btn {
+    width: 100%;
+  }
+}

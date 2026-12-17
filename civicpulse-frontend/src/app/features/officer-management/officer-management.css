@@ -95,3 +95,140 @@
 .di-actions { display: flex; gap: 8px; align-items: center; margin-top: 2px; flex-wrap: wrap; }
 .di-select { padding: 6px 9px; font-size: 0.78rem; flex: 1; min-width: 150px; }
 .dispatch-empty { padding: 24px 12px; text-align: center; font-size: 0.84rem; color: var(--cp-teal-700); background: var(--cp-teal-50); border-radius: 10px; }
+
+
+
+
+/* Grievance Submission & AI Preview — Mobile */
+@media (max-width: 600px) {
+  .receipt-title {
+    font-size: 1.05rem;
+    overflow-wrap: anywhere;
+  }
+
+  .receipt-top {
+    gap: 10px;
+  }
+
+  .receipt-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .receipt-actions button {
+    width: 100%;
+  }
+
+  .form-footer {
+    justify-content: stretch;
+  }
+
+  .form-footer button {
+    width: 100%;
+  }
+
+  .file-row {
+    min-width: 0;
+  }
+
+  .upload-thumb {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .dup-item,
+  .preview-reasoning,
+  .pv-dept,
+  .pv-sub {
+    overflow-wrap: anywhere;
+  }
+
+  .preview-block {
+    min-width: 0;
+  }
+
+  .preview-empty {
+    padding: 24px 12px;
+  }
+}
+
+/* Admin & Officer Management — Responsive Improvements */
+
+.admin-form-grid,
+.officer-filters,
+.officer-grid,
+.officer-card,
+.dispatch-item {
+  min-width: 0;
+}
+
+.oc-identity {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.oc-name,
+.oc-role,
+.oc-dept,
+.di-title,
+.di-meta {
+  overflow-wrap: anywhere;
+}
+
+.oc-metrics > div {
+  min-width: 0;
+}
+
+.di-top {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.di-actions {
+  width: 100%;
+}
+
+.di-select {
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (max-width: 720px) {
+  .oc-top {
+    align-items: flex-start;
+  }
+
+  .oc-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .di-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .di-actions > * {
+    width: 100%;
+  }
+
+  .di-select {
+    width: 100%;
+  }
+}
+
+@media (max-width: 380px) {
+  .officer-card,
+  .dispatch-item {
+    padding: 10px;
+  }
+
+  .oc-metrics {
+    grid-template-columns: 1fr;
+    text-align: left;
+  }
+
+  .oc-wl-head {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+}
