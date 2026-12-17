@@ -1,0 +1,237 @@
+<div class="cp-page">
+  <div class="cp-demo-banner">
+    <div>
+      <strong>Explainable NLP Baseline Engine (<code>CivicPulse-NLP-Baseline-v1</code>):</strong>
+      Transparently combines lexicon classification, 4-class sentiment scoring (Positive / Neutral / Negative / Distressed), additive priority attribution, duplicate similarity, and officer action recommendations.
+    </div>
+    <span class="cp-pill cp-pill-navy">Explainable Baseline</span>
+  </div>
+
+  <section class="cp-grid-4">
+    <div class="cp-card pipe-card">
+      <div class="pipe-tag">Classifier</div>
+      <div class="pipe-metric">8 Domains</div>
+      <div class="pipe-name">Category Routing</div>
+      <p class="pipe-sub">Deterministic signal matching + confidence scoring</p>
+    </div>
+    <div class="cp-card pipe-card">
+      <div class="pipe-tag">Sentiment</div>
+      <div class="pipe-metric cp-mono">{{ avgSentimentScore() }}</div>
+      <div class="pipe-name">Mean Polarity Index</div>
+      <p class="pipe-sub">4-tier polarity: Positive, Neutral, Negative, Distressed</p>
+    </div>
+    <div class="cp-card pipe-card">
+      <div class="pipe-tag">Priority</div>
+      <div class="pipe-metric cp-mono">{{ avgPriorityScore() }}/100</div>
+      <div class="pipe-name">Mean Urgency Score</div>
+      <p class="pipe-sub">Base + Safety + Disruption/Duration + Sentiment</p>
+    </div>
+    <div class="cp-card pipe-card">
+      <div class="pipe-tag">Similarity</div>
+      <div class="pipe-metric">Jaccard + Cosine</div>
+      <div class="pipe-name">Duplicate Detection</div>
+      <p class="pipe-sub">Flags related ward complaints without auto-deleting</p>
+    </div>
+  </section>
+
+  <section class="cp-card sandbox-card">
+    <div class="cp-card-header">
+      <div>
+        <h2 class="cp-card-title">Interactive Explainable AI &amp; Duplicate Sandbox</h2>
+        <p class="cp-card-subtitle">Calls <code>POST /api/v1/ai/analyze</code> to inspect classification signals, recommendations, and duplicate candidates</p>
+      </div>
+      <div class="sample-pills">
+        @for (s of sandboxSamples; track s.label) {
+          <button type="button" class="cp-btn cp-btn-outline cp-btn-sm" (click)="selectSample(s)">
+            {{ s.label }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="sandbox-grid">
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <div class="cp-field">
+          <label class="cp-label" for="sbWard">Target Ward (for duplicate &amp; action context)</label>
+          <select id="sbWard" class="cp-select" [(ngModel)]="sandboxWard">
+            @for (w of wards; track w) {
+              <option [value]="w">{{ w }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="cp-field">
+          <label class="cp-label" for="nlpInput">Citizen Grievance Text</label>
+          <textarea
+            id="nlpInput"
+            class="cp-textarea"
+            rows="5"
+            [(ngModel)]="sandboxText"
+          ></textarea>
+        </div>
+
+        <button type="button" class="cp-btn cp-btn-teal cp-btn-sm" [disabled]="analyzing()" (click)="runBackendAnalyze()">
+          {{ analyzing() ? 'Running NLP Pipeline...' : 'Run Explainable AI Analysis' }}
+        </button>
+      </div>
+
+      @if (sandboxResult(); as res) {
+        <div class="sandbox-output">
+          <div class="so-row">
+            <div>
+              <span class="so-label">Predicted Category</span>
+              <div class="so-val">{{ res.predictedCategory }} ({{ res.categoryConfidence }}%)</div>
+            </div>
+            <div>
+              <span class="so-label">Recommended Department</span>
+              <div class="so-val">{{ res.recommendedDepartment }}</div>
+            </div>
+          </div>
+
+          <div class="so-row">
+            <div>
+              <span class="so-label">Automatic Urgency</span>
+              <div style="margin-top: 4px;">
+                <app-urgency-badge [urgency]="res.urgency" [priorityScore]="res.priorityScore" />
+              </div>
+            </div>
+            <div>
+              <span class="so-label">Sentiment Polarity</span>
+              <div style="margin-top: 4px;">
+                <app-sentiment-pill [sentiment]="res.sentiment" [score]="res.sentimentScore" />
+              </div>
+            </div>
+          </div>
+
+          @if (res.explainabilitySignals.length > 0) {
+            <div style="display: flex; flex-direction: column; gap: 5px;">
+              <span class="so-label">Why this score? (Explainability Signals)</span>
+              @for (sig of res.explainabilitySignals; track sig.factor) {
+                <div style="font-size: 0.77rem; background: #fff; padding: 6px 9px; border-radius: 6px; border: 1px solid var(--cp-border);">
+                  <strong>{{ sig.factor }}:</strong> {{ sig.contribution }} — <em>{{ sig.evidence }}</em>
+                </div>
+              }
+            </div>
+          }
+
+          @if (res.actionRecommendations.length > 0) {
+            <div class="so-reason">
+              <strong>AI Action Recommendations:</strong>
+              <ul style="margin: 4px 0 0; padding-left: 18px;">
+                @for (rec of res.actionRecommendations; track rec) {
+                  <li>{{ rec }}</li>
+                }
+              </ul>
+            </div>
+          }
+
+          @if (res.potentialDuplicates.length > 0) {
+            <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 8px 10px; font-size: 0.77rem;">
+              <strong style="color: #b45309;">Potential Duplicate Reports Detected:</strong>
+              @for (dup of res.potentialDuplicates; track dup.grievance_id) {
+                <div><span class="cp-mono">{{ dup.grievance_id }}</span> — {{ dup.title }} ({{ dup.similarity_pct }}%)</div>
+              }
+            </div>
+          }
+
+          <div class="so-kws">
+            @for (kw of res.keywords; track kw) {
+              <span class="kw-badge">#{{ kw }}</span>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+
+  <section class="cp-grid-2">
+    <div class="cp-card">
+      <div class="cp-card-header">
+        <div>
+          <h2 class="cp-card-title">Sentiment Analysis by Category</h2>
+          <p class="cp-card-subtitle">Distressed/Negative vs Neutral vs Positive across 8 categories</p>
+        </div>
+      </div>
+
+      <div class="sent-cat-list">
+        @for (row of sentimentByCategory(); track row.category) {
+          <div class="sc-item">
+            <div class="sc-head">
+              <span class="sc-name">{{ row.category }}</span>
+              <span class="cp-mono sc-score">Avg {{ row.avgScore }} ({{ row.count }})</span>
+            </div>
+            <div class="stacked-bar" title="Distressed/Negative / Neutral / Positive">
+              <div class="sb-seg sb-neg" [style.width.%]="row.negPct"></div>
+              <div class="sb-seg sb-neu" [style.width.%]="row.neuPct"></div>
+              <div class="sb-seg sb-pos" [style.width.%]="row.posPct"></div>
+            </div>
+            <div class="sc-legend">
+              <span>{{ row.negPct }}% Distressed/Neg</span>
+              <span>{{ row.neuPct }}% Neutral</span>
+              <span>{{ row.posPct }}% Positive</span>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="cp-card">
+      <div class="cp-card-header">
+        <div>
+          <h2 class="cp-card-title">7-Day Community Sentiment Trajectory</h2>
+          <p class="cp-card-subtitle">Daily average citizen sentiment polarity (-1.0 to +1.0)</p>
+        </div>
+      </div>
+
+      <div class="svg-wrap">
+        <svg viewBox="0 0 460 155" class="trend-svg" role="img" aria-label="7-day sentiment curve">
+          <line x1="20" y1="70" x2="440" y2="70" stroke="#cbd5e1" stroke-dasharray="4 4" />
+          <text x="4" y="22" font-size="10" fill="#64748b">+1.0</text>
+          <text x="10" y="73" font-size="10" fill="#64748b">0.0</text>
+          <text x="4" y="130" font-size="10" fill="#64748b">-1.0</text>
+          <polyline
+            fill="none"
+            stroke="#0d9488"
+            stroke-width="3"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            [attr.points]="dailySentimentSvgPoints()"
+          />
+        </svg>
+        <div class="svg-dates">
+          @for (pt of dailyTrends(); track pt.dateLabel) {
+            <span>{{ pt.dateLabel }}</span>
+          }
+        </div>
+      </div>
+
+      <div class="urgency-matrix">
+        <h3 class="matrix-title">Automatic Urgency Tier Breakdown</h3>
+        @for (tier of urgencyTiers(); track tier.level) {
+          <div class="tier-row">
+            <app-urgency-badge [urgency]="tier.level" />
+            <span class="tier-meta">{{ tier.range }} • {{ tier.sla }}</span>
+            <span class="cp-mono tier-count">{{ tier.count }} ({{ tier.pct }}%)</span>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="cp-card">
+    <div class="cp-card-header">
+      <div>
+        <h2 class="cp-card-title">Top Extracted NLP Signals</h2>
+        <p class="cp-card-subtitle">Keywords ranked by average triggered priority score across active grievances</p>
+      </div>
+    </div>
+    <div class="signal-grid">
+      @for (sig of topKeywords(); track sig.keyword) {
+        <div class="signal-chip" [class.high-risk]="sig.avgPriority >= 80">
+          <span class="cp-mono sig-word">#{{ sig.keyword }}</span>
+          <span class="sig-meta">{{ sig.count }}x • Avg P{{ sig.avgPriority }}</span>
+        </div>
+      }
+    </div>
+  </section>
+</div>

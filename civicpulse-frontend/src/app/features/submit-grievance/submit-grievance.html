@@ -1,0 +1,286 @@
+<div class="cp-page">
+  <div class="cp-page-header">
+    <div>
+      <h1 class="cp-page-title">Citizen Grievance Portal</h1>
+      <p class="cp-page-subtitle">
+        Submit a civic complaint with optional image evidence. CivicPulse AI classifies category, sentiment, priority, and checks for nearby duplicates.
+      </p>
+    </div>
+    <div class="preset-bar">
+      <span class="preset-label">Demo Presets:</span>
+      @for (preset of samplePresets; track preset.label) {
+        <button type="button" class="cp-btn cp-btn-outline cp-btn-sm" (click)="applyPreset(preset)">
+          {{ preset.label }}
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (submittedReceipt(); as receipt) {
+    <div class="cp-card receipt-card">
+      <div class="receipt-top">
+        <div>
+          <span class="cp-pill cp-pill-demo">Registered &amp; AI Triaged</span>
+          <h2 class="receipt-title">Tracking ID: <span class="cp-mono">{{ receipt.id }}</span></h2>
+          <p class="cp-card-subtitle">
+            Category: <strong>{{ receipt.category }}</strong> • Routed to <strong>{{ receipt.department }}</strong> (SLA {{ receipt.slaHours }}h).
+          </p>
+        </div>
+        <div class="receipt-badges">
+          <app-urgency-badge [urgency]="receipt.urgency" [priorityScore]="receipt.priorityScore" />
+          <app-sentiment-pill [sentiment]="receipt.sentiment" [score]="receipt.sentimentScore" />
+          <app-status-badge [status]="receipt.status" />
+        </div>
+      </div>
+
+      <div class="receipt-actions">
+        <button type="button" class="cp-btn cp-btn-primary cp-btn-sm" (click)="selectedTrackId.set(receipt.id)">
+          Inspect Full AI Report
+        </button>
+        <a routerLink="/grievances" class="cp-btn cp-btn-outline cp-btn-sm">Open Grievance Tracker</a>
+        <button type="button" class="cp-btn cp-btn-ghost cp-btn-sm" (click)="resetReceipt()">Submit Another</button>
+      </div>
+    </div>
+  }
+
+  <div class="cp-grid-main-side">
+    <form class="cp-card form-card" [formGroup]="form" (ngSubmit)="submit()">
+      <div class="cp-card-header">
+        <div>
+          <h2 class="cp-card-title">Report a Civic Issue</h2>
+          <p class="cp-card-subtitle">Fictional demo names/aliases are encouraged — no real personal data required.</p>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="cp-field span-2">
+          <label class="cp-label" for="title">Complaint Headline *</label>
+          <input
+            id="title"
+            type="text"
+            class="cp-input"
+            formControlName="title"
+            placeholder="e.g., Drinking water pipeline leak flooding 3rd Cross Street"
+          />
+          @if (form.controls.title.touched && form.controls.title.invalid) {
+            <span class="cp-error-text">Headline must be at least 6 characters.</span>
+          }
+        </div>
+
+        <div class="cp-field">
+          <label class="cp-label" for="ward">Municipal Ward *</label>
+          <select id="ward" class="cp-select" formControlName="ward">
+            @for (w of wards; track w) {
+              <option [value]="w">{{ w }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="cp-field">
+          <label class="cp-label" for="category">Category</label>
+          <select id="category" class="cp-select" formControlName="category">
+            <option value="Auto-Detect">Auto-Detect via CivicPulse AI</option>
+            @for (cat of categories; track cat) {
+              <option [value]="cat">{{ cat }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="cp-field span-2">
+          <label class="cp-label" for="location">Street / Landmark *</label>
+          <input
+            id="location"
+            type="text"
+            class="cp-input"
+            formControlName="location"
+            placeholder="e.g., Near Katpadi Railway Underpass"
+          />
+          @if (form.controls.location.touched && form.controls.location.invalid) {
+            <span class="cp-error-text">Please specify the street or nearby landmark.</span>
+          }
+        </div>
+
+        <div class="cp-field span-2">
+          <label class="cp-label" for="description">Problem Description *</label>
+          <textarea
+            id="description"
+            class="cp-textarea"
+            formControlName="description"
+            placeholder="Describe the issue, duration (e.g., 'for 3 days'), and any safety/health risks..."
+          ></textarea>
+          @if (form.controls.description.touched && form.controls.description.invalid) {
+            <span class="cp-error-text">Please enter at least 15 characters for accurate NLP analysis.</span>
+          }
+        </div>
+
+        <div class="cp-field">
+          <label class="cp-label" for="citizenAlias">Display Alias (Demo)</label>
+          <input id="citizenAlias" type="text" class="cp-input" formControlName="citizenAlias" placeholder="Demo Citizen" />
+        </div>
+
+        <div class="cp-field" style="justify-content: center;">
+          <label class="anon-toggle">
+            <input type="checkbox" formControlName="anonymous" />
+            <span>Submit anonymously</span>
+          </label>
+        </div>
+
+        <div class="cp-field span-2">
+          <label class="cp-label" for="evidenceFile">Attach Photo Evidence (PNG/JPG/WEBP, max 2MB)</label>
+          <div class="file-row">
+            <input id="evidenceFile" type="file" accept="image/png,image/jpeg,image/webp" (change)="onFileSelected($event)" />
+            @if (form.controls.attachmentName.value) {
+              <span class="cp-pill cp-pill-navy">{{ form.controls.attachmentName.value }}</span>
+            }
+          </div>
+          @if (attachmentPreviewUrl(); as imgUrl) {
+            <img [src]="imgUrl" alt="Attachment preview" class="upload-thumb" />
+          }
+        </div>
+      </div>
+
+      @if (submitError()) {
+        <div class="cp-error-text" style="margin-top: 10px;">{{ submitError() }}</div>
+      }
+
+      <div class="form-footer">
+        <button type="submit" class="cp-btn cp-btn-teal" [disabled]="submitting()">
+          {{ submitting() ? 'Analyzing & Submitting...' : 'Analyze with AI & Submit Grievance' }}
+        </button>
+      </div>
+    </form>
+
+    <aside class="cp-card ai-preview-card">
+      <div class="cp-card-header">
+        <div>
+          <h2 class="cp-card-title">Live Explainable AI Triage</h2>
+          <p class="cp-card-subtitle">Real-time NLP classification, sentiment, priority signals &amp; duplicate scan</p>
+        </div>
+        <span class="cp-pill cp-pill-demo">NLP Baseline</span>
+      </div>
+
+      @if (livePreview(); as ai) {
+        <div class="preview-body">
+          <div class="preview-block">
+            <span class="pv-label">Predicted Category &amp; Routing</span>
+            <div class="pv-cat">{{ ai.predictedCategory }}</div>
+            <div class="pv-dept">
+              {{ ai.recommendedDepartment }} • {{ ai.categoryConfidence }}% confidence
+            </div>
+          </div>
+
+          <div class="preview-split">
+            <div class="preview-block">
+              <span class="pv-label">Priority &amp; Urgency</span>
+              <div style="margin-top: 6px;">
+                <app-urgency-badge [urgency]="ai.urgency" [priorityScore]="ai.priorityScore" />
+              </div>
+              <div class="pv-sub">SLA: {{ ai.estimatedSlaHours }}h</div>
+            </div>
+
+            <div class="preview-block">
+              <span class="pv-label">Sentiment</span>
+              <div style="margin-top: 6px;">
+                <app-sentiment-pill [sentiment]="ai.sentiment" [score]="ai.sentimentScore" />
+              </div>
+              <div class="pv-sub">{{ ai.emotionTone }}</div>
+            </div>
+          </div>
+
+          @if (ai.explainabilitySignals.length > 0) {
+            <div class="preview-block">
+              <span class="pv-label">Explainability Signals</span>
+              <div class="pv-signals">
+                @for (sig of ai.explainabilitySignals; track sig.factor) {
+                  <div class="pv-sig-item">
+                    <strong>{{ sig.factor }}:</strong> {{ sig.contribution }}
+                    <span>({{ sig.evidence }})</span>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+
+          @if (ai.potentialDuplicates.length > 0) {
+            <div class="dup-alert">
+              <div class="dup-head">Potential Similar Reports in Area ({{ ai.potentialDuplicates.length }})</div>
+              @for (dup of ai.potentialDuplicates; track dup.grievance_id) {
+                <div class="dup-item">
+                  <span class="cp-mono">{{ dup.grievance_id }}</span> — {{ dup.title }} ({{ dup.similarity_pct }}%)
+                </div>
+              }
+            </div>
+          }
+
+          <div class="preview-reasoning">{{ ai.reasoning }}</div>
+        </div>
+      } @else {
+        <div class="preview-empty">
+          <div class="empty-orb">AI</div>
+          <h3>Describe your civic issue</h3>
+          <p>
+            CivicPulse AI automatically identifies the category, evaluates distress/sentiment, calculates an explainable priority score, and flags related reports in the same ward.
+          </p>
+        </div>
+      }
+    </aside>
+  </div>
+
+  <section class="cp-card">
+    <div class="cp-card-header">
+      <div>
+        <h2 class="cp-card-title">Citizen Complaint Status Tracker</h2>
+        <p class="cp-card-subtitle">Track submitted complaints by Tracking ID, AI-assigned priority, and municipal resolution progress</p>
+      </div>
+      <div class="cp-header-actions">
+        <input
+          type="search"
+          class="cp-input"
+          style="width: 220px; padding: 6px 10px;"
+          placeholder="Track by ID (e.g. CP-2026-1001)"
+          [ngModel]="trackerSearch()"
+          (ngModelChange)="trackerSearch.set($event)"
+        />
+        <a routerLink="/grievances" class="cp-btn cp-btn-outline cp-btn-sm">View All</a>
+      </div>
+    </div>
+    <div class="cp-table-wrap">
+      <table class="cp-table">
+        <thead>
+          <tr>
+            <th>Tracking ID &amp; Complaint</th>
+            <th>Ward</th>
+            <th>AI Category</th>
+            <th>Priority</th>
+            <th>Status</th>
+            <th>Inspect</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of trackedGrievances(); track item.id) {
+            <tr>
+              <td>
+                <div class="cp-mono" style="font-size: 0.75rem; font-weight: 700; color: var(--cp-teal-700);">{{ item.id }}</div>
+                <div style="font-weight: 600;">{{ item.title }}</div>
+              </td>
+              <td>{{ item.ward.split('—')[0].trim() }}</td>
+              <td>{{ item.category }}</td>
+              <td><app-urgency-badge [urgency]="item.urgency" [priorityScore]="item.priorityScore" /></td>
+              <td><app-status-badge [status]="item.status" /></td>
+              <td>
+                <button type="button" class="cp-btn cp-btn-outline cp-btn-sm" (click)="selectedTrackId.set(item.id)">
+                  Track
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<app-grievance-detail-modal
+  [grievanceId]="selectedTrackId()"
+  (closed)="selectedTrackId.set(null)"
+/>

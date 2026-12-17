@@ -1,0 +1,246 @@
+@if (grievance(); as item) {
+  <div class="drawer-backdrop" (click)="close()">
+    <aside class="drawer-panel" (click)="$event.stopPropagation()" aria-label="Grievance details">
+      <header class="drawer-header">
+        <div>
+          <div class="drawer-id-row">
+            <span class="cp-mono drawer-id">{{ item.id }}</span>
+            <app-urgency-badge [urgency]="item.urgency" [priorityScore]="item.priorityScore" />
+            <app-status-badge [status]="item.status" />
+            @if (item.isEscalated) {
+              <span class="esc-pill">Escalated</span>
+            }
+          </div>
+          <h2 class="drawer-title">{{ item.title }}</h2>
+        </div>
+        <button type="button" class="close-btn" (click)="close()" aria-label="Close details">
+          &times;
+        </button>
+      </header>
+
+      <div class="drawer-body">
+        <div class="meta-grid">
+          <div class="meta-item">
+            <span class="meta-label">Ward / Zone</span>
+            <span class="meta-value">{{ item.ward }}</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Location</span>
+            <span class="meta-value">{{ item.location }}</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Submitted By</span>
+            <span class="meta-value">{{ item.citizenName }}</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Logged</span>
+            <span class="meta-value">{{ item.createdAt | date: 'medium' }}</span>
+          </div>
+        </div>
+
+        <section class="drawer-section">
+          <h3 class="section-heading">Citizen Complaint</h3>
+          <p class="description-box">{{ item.description }}</p>
+
+          @if (item.attachmentUrl) {
+            <div class="attachment-preview">
+              <img [src]="item.attachmentUrl" [alt]="item.attachmentName || 'Complaint attachment'" />
+              <span>{{ item.attachmentName }}</span>
+            </div>
+          }
+
+          <div class="attachment-row">
+            @if (item.attachmentName && !item.attachmentUrl) {
+              <span class="cp-pill cp-pill-navy">Attachment: {{ item.attachmentName }}</span>
+            }
+            <button type="button" class="cp-btn cp-btn-outline cp-btn-sm" (click)="upvote()">
+              Endorse Issue ({{ item.upvotes }})
+            </button>
+            <span class="sla-chip">SLA Target: {{ item.slaHours }}h</span>
+          </div>
+        </section>
+
+        <section class="drawer-section ai-box">
+          <div class="ai-box-header">
+            <h3 class="section-heading">Explainable AI Diagnostics</h3>
+            <span class="cp-pill cp-pill-demo">{{ item.aiConfidence }}% Confidence</span>
+          </div>
+
+          <div class="ai-metrics-row">
+            <div>
+              <span class="meta-label">Category &amp; Dept</span>
+              <div class="meta-value">{{ item.category }} • {{ item.department }}</div>
+            </div>
+            <div>
+              <span class="meta-label">Sentiment</span>
+              <div class="sent-wrap">
+                <app-sentiment-pill [sentiment]="item.sentiment" [score]="item.sentimentScore" />
+              </div>
+            </div>
+          </div>
+
+          @if (item.explainabilitySignals.length > 0) {
+            <div class="signals-list">
+              @for (sig of item.explainabilitySignals; track sig.factor) {
+                <div class="sig-row">
+                  <div class="sig-top">
+                    <strong>{{ sig.factor }}</strong>
+                    <span class="cp-mono sig-contrib">{{ sig.contribution }}</span>
+                  </div>
+                  <div class="sig-ev">Signals: {{ sig.evidence }}</div>
+                </div>
+              }
+            </div>
+          }
+
+          @if (item.actionRecommendations.length > 0) {
+            <div class="rec-box">
+              <div class="rec-title">AI Officer Action Recommendations</div>
+              <ul>
+                @for (rec of item.actionRecommendations; track rec) {
+                  <li>{{ rec }}</li>
+                }
+              </ul>
+            </div>
+          }
+
+          <div class="keyword-list">
+            @for (kw of item.keywords; track kw) {
+              <span class="kw-chip">#{{ kw }}</span>
+            }
+          </div>
+        </section>
+
+        @if (item.potentialDuplicates.length > 0) {
+          <section class="drawer-section dup-box">
+            <h3 class="section-heading">Potential Related / Duplicate Reports (Preserved Separately)</h3>
+            @for (dup of item.potentialDuplicates; track dup.grievance_id) {
+              <div class="dup-row">
+                <div>
+                  <span class="cp-mono dup-id">{{ dup.grievance_id }}</span>
+                  <div class="dup-title">{{ dup.title }}</div>
+                </div>
+                <span class="cp-mono dup-sim">{{ dup.similarity_pct }}% match</span>
+              </div>
+            }
+          </section>
+        }
+
+        <section class="drawer-section">
+          <h3 class="section-heading">Officer Dispatch &amp; Status Workflow</h3>
+
+          @if (canUpdateStatus()) {
+            <div class="controls-grid">
+              <div class="cp-field">
+                <label class="cp-label" for="drawerStatus">Update Status</label>
+                <select id="drawerStatus" class="cp-select" [(ngModel)]="selectedStatus">
+                  @for (st of statuses; track st) {
+                    <option [value]="st">{{ st }}</option>
+                  }
+                </select>
+              </div>
+              <div class="cp-field" style="justify-content: flex-end;">
+                <button
+                  type="button"
+                  class="cp-btn cp-btn-outline cp-btn-sm"
+                  [disabled]="actionBusy()"
+                  (click)="saveStatusUpdate(!item.isEscalated)"
+                >
+                  {{ item.isEscalated ? 'Clear Escalation' : 'Escalate Urgent' }}
+                </button>
+              </div>
+            </div>
+
+            <div class="cp-field">
+              <label class="cp-label" for="resNote">Officer Resolution / Inspection Note</label>
+              <textarea
+                id="resNote"
+                class="cp-textarea"
+                style="min-height: 70px;"
+                [(ngModel)]="resolutionNote"
+                placeholder="Add field inspection or resolution note..."
+              ></textarea>
+            </div>
+
+            <button
+              type="button"
+              class="cp-btn cp-btn-teal cp-btn-sm"
+              [disabled]="actionBusy()"
+              (click)="saveStatusUpdate()"
+            >
+              Save Status &amp; Note
+            </button>
+          } @else {
+            <div class="rbac-notice">
+              {{ isAuthenticated() ? 'Citizen view: Status updates and resolution notes are restricted to Municipal Officers and Administrators.' : 'Sign in as an Officer or Administrator (top right) to update status, add resolution notes, or assign officers.' }}
+            </div>
+          }
+
+          @if (isAdmin()) {
+            <div class="assign-row">
+              <div class="cp-field" style="flex: 1;">
+                <label class="cp-label" for="drawerOfficer">Assign Officer (Admin Only)</label>
+                <select id="drawerOfficer" class="cp-select" [(ngModel)]="selectedOfficerId">
+                  <option value="">-- Unassigned --</option>
+                  @for (off of officers(); track off.id) {
+                    <option [value]="off.id">
+                      {{ off.name }} — {{ off.department }} ({{ off.activeCases }}/{{ off.maxCapacity }})
+                    </option>
+                  }
+                </select>
+              </div>
+              <button
+                type="button"
+                class="cp-btn cp-btn-primary cp-btn-sm"
+                [disabled]="actionBusy()"
+                (click)="saveOfficerAssignment()"
+              >
+                Assign
+              </button>
+            </div>
+          }
+
+          @if (actionFeedback()) {
+            <div class="feedback-pill">{{ actionFeedback() }}</div>
+          }
+
+          @if (assignedOfficer(); as officer) {
+            <div class="officer-mini-card">
+              <div class="officer-avatar">{{ officer.avatarInitials }}</div>
+              <div>
+                <div class="officer-name">{{ officer.name }}</div>
+                <div class="officer-sub">
+                  {{ officer.designation }} • {{ officer.phone }} • SLA {{ officer.slaCompliancePct }}%
+                </div>
+              </div>
+            </div>
+          }
+        </section>
+
+        @if (item.resolutionNotes.length > 0 || item.statusHistory.length > 0) {
+          <section class="drawer-section">
+            <h3 class="section-heading">Audit Trail &amp; Resolution Notes</h3>
+            @for (n of item.resolutionNotes; track n.id) {
+              <div class="note-card">
+                <div class="note-head">
+                  <strong>{{ n.author_name }}</strong>
+                  <span>{{ n.created_at | date: 'short' }}</span>
+                </div>
+                <p>{{ n.note }}</p>
+              </div>
+            }
+            @for (h of item.statusHistory; track h.id) {
+              <div class="hist-row">
+                <span class="hist-dot"></span>
+                <div>
+                  <div class="hist-title">{{ h.to_status }} • {{ h.changed_by }}</div>
+                  <div class="hist-sub">{{ h.note }} ({{ h.changed_at | date: 'short' }})</div>
+                </div>
+              </div>
+            }
+          </section>
+        }
+      </div>
+    </aside>
+  </div>
+}

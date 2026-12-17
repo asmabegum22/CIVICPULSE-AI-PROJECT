@@ -1,0 +1,289 @@
+<div class="cp-page">
+  <div class="cp-demo-banner">
+    <div>
+      <strong>CivicPulse AI Municipal Command (Synthetic Demo Dataset):</strong>
+      {{ backendOnline() ? 'Live statistics calculated from FastAPI + SQLAlchemy backend.' : 'Showing offline demo snapshot. Start FastAPI on :8000 for live DB persistence.' }}
+    </div>
+    <div class="cp-header-actions">
+      <a routerLink="/submit" class="cp-btn cp-btn-teal cp-btn-sm">+ Submit Grievance</a>
+      <a routerLink="/ai-intelligence" class="cp-btn cp-btn-outline cp-btn-sm">AI Intelligence Hub</a>
+    </div>
+  </div>
+
+  <section class="cp-grid-4">
+    <app-stat-card
+      label="Total Grievances"
+      [value]="totalCount()"
+      [subtitle]="openActionCount() + ' pending action • ' + resolvedCount() + ' resolved'"
+      trend="8 Wards Tracked"
+      trendTone="neutral"
+      accent="navy"
+      icon="inbox"
+    />
+    <app-stat-card
+      label="Critical Urgency Alerts"
+      [value]="criticalCount()"
+      subtitle="Safety / health triggers auto-flagged"
+      trend="SLA 4h Target"
+      trendTone="negative"
+      accent="critical"
+      icon="alert"
+    />
+    <app-stat-card
+      label="Resolution Rate &amp; Time"
+      [value]="resolutionRatePct() + '%'"
+      [subtitle]="'Avg resolution: ' + avgResolutionHours() + ' hrs'"
+      [trend]="resolvedCount() + ' Closed'"
+      trendTone="positive"
+      accent="teal"
+      icon="check"
+    />
+    <app-stat-card
+      label="Avg AI Priority Index"
+      [value]="avgPriorityScore() + '/100'"
+      [subtitle]="'Mean sentiment polarity: ' + avgSentimentScore()"
+      trend="Explainable NLP"
+      trendTone="neutral"
+      accent="amber"
+      icon="spark"
+    />
+  </section>
+
+  <section class="cp-grid-main-side">
+    <div class="cp-card">
+      <div class="cp-card-header">
+        <div>
+          <h2 class="cp-card-title">
+            {{ trendMode() === 'daily' ? '7-Day Daily Intake vs Resolution' : '4-Week Grievance Trend' }}
+          </h2>
+          <p class="cp-card-subtitle">Calculated from backend grievance timestamps (Demo Dataset)</p>
+        </div>
+        <div class="trend-controls">
+          <div class="toggle-group" role="group" aria-label="Trend granularity">
+            <button
+              type="button"
+              class="toggle-btn"
+              [class.active]="trendMode() === 'daily'"
+              (click)="trendMode.set('daily')"
+            >
+              Daily
+            </button>
+            <button
+              type="button"
+              class="toggle-btn"
+              [class.active]="trendMode() === 'weekly'"
+              (click)="trendMode.set('weekly')"
+            >
+              Weekly
+            </button>
+          </div>
+          <div class="legend-row">
+            <span class="legend-item"><i class="dot navy"></i> Submitted</span>
+            <span class="legend-item"><i class="dot teal"></i> Resolved</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bar-chart" [style.grid-template-columns]="'repeat(' + activeTrends().length + ', minmax(0, 1fr))'">
+        @for (point of activeTrends(); track point.dateLabel) {
+          <div class="bar-group">
+            <div class="bars-pair">
+              <div
+                class="bar bar-submitted"
+                [style.height.%]="(point.submitted / maxTrendVolume()) * 100"
+                [title]="'Submitted: ' + point.submitted"
+              >
+                <span class="bar-val">{{ point.submitted }}</span>
+              </div>
+              <div
+                class="bar bar-resolved"
+                [style.height.%]="(point.resolved / maxTrendVolume()) * 100"
+                [title]="'Resolved: ' + point.resolved"
+              >
+                <span class="bar-val">{{ point.resolved }}</span>
+              </div>
+            </div>
+            <div class="bar-label">{{ point.dateLabel }}</div>
+            <div class="crit-tag">{{ point.critical }} crit</div>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="cp-card">
+      <div class="cp-card-header">
+        <div>
+          <h2 class="cp-card-title">Community Sentiment Pulse</h2>
+          <p class="cp-card-subtitle">4-class NLP polarity across active reports</p>
+        </div>
+        <a routerLink="/ai-intelligence" class="cp-btn cp-btn-ghost cp-btn-sm">Details &rarr;</a>
+      </div>
+
+      <div class="sentiment-widget">
+        <div class="donut-ring" [style.background]="sentimentRingBackground()">
+          <div class="donut-hole">
+            <span class="donut-score">{{ avgSentimentScore() }}</span>
+            <span class="donut-label">Polarity</span>
+          </div>
+        </div>
+
+        <div class="sent-breakdown">
+          <div class="sent-row">
+            <span class="sent-dot dis"></span>
+            <span class="sent-name">Distressed</span>
+            <span class="cp-mono sent-pct">{{ sentimentDistribution().distressedPct }}%</span>
+          </div>
+          <div class="sent-row">
+            <span class="sent-dot neg"></span>
+            <span class="sent-name">Negative</span>
+            <span class="cp-mono sent-pct">{{ sentimentDistribution().negativePct }}%</span>
+          </div>
+          <div class="sent-row">
+            <span class="sent-dot neu"></span>
+            <span class="sent-name">Neutral</span>
+            <span class="cp-mono sent-pct">{{ sentimentDistribution().neutralPct }}%</span>
+          </div>
+          <div class="sent-row">
+            <span class="sent-dot pos"></span>
+            <span class="sent-name">Positive</span>
+            <span class="cp-mono sent-pct">{{ sentimentDistribution().positivePct }}%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="emerging-mini">
+        <div class="em-head">
+          <span>AI Priority Tier Distribution</span>
+          <a routerLink="/analytics">Ward Risk &rarr;</a>
+        </div>
+        <div class="prio-pills">
+          <span class="cp-pill" style="background: var(--cp-critical-bg); color: var(--cp-critical);">
+            Critical: {{ priorityDistribution().critical }}
+          </span>
+          <span class="cp-pill" style="background: var(--cp-high-bg); color: var(--cp-high);">
+            High: {{ priorityDistribution().high }}
+          </span>
+          <span class="cp-pill" style="background: var(--cp-medium-bg); color: var(--cp-medium);">
+            Medium: {{ priorityDistribution().medium }}
+          </span>
+          <span class="cp-pill" style="background: var(--cp-low-bg); color: var(--cp-low);">
+            Low: {{ priorityDistribution().low }}
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cp-grid-main-side">
+    <div class="cp-card">
+      <div class="cp-card-header">
+        <div>
+          <h2 class="cp-card-title">Explainable AI Priority Queue</h2>
+          <p class="cp-card-subtitle">Ranked by urgency score with transparent AI reasoning — click any row to inspect</p>
+        </div>
+        <a routerLink="/grievances" class="cp-btn cp-btn-outline cp-btn-sm">Manage All</a>
+      </div>
+
+      <div class="cp-table-wrap">
+        <table class="cp-table">
+          <thead>
+            <tr>
+              <th>ID &amp; Issue</th>
+              <th>Ward</th>
+              <th>Urgency</th>
+              <th>Sentiment</th>
+              <th>Status</th>
+              <th>Officer</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of priorityQueue(); track item.id) {
+              <tr class="clickable-row" (click)="selectedGrievanceId.set(item.id)">
+                <td>
+                  <div class="cp-mono row-id">{{ item.id }}</div>
+                  <div class="row-title">{{ item.title }}</div>
+                  <div class="row-reason">{{ item.aiReasoning }}</div>
+                </td>
+                <td class="row-ward">{{ item.ward.split('—')[0].trim() }}</td>
+                <td><app-urgency-badge [urgency]="item.urgency" [priorityScore]="item.priorityScore" /></td>
+                <td><app-sentiment-pill [sentiment]="item.sentiment" [score]="item.sentimentScore" /></td>
+                <td><app-status-badge [status]="item.status" /></td>
+                <td class="row-officer">{{ officerName(item.assignedOfficerId, item.assignedOfficerName) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="cp-card">
+      <div class="cp-card-header">
+        <div>
+          <h2 class="cp-card-title">Issues by Civic Category</h2>
+          <p class="cp-card-subtitle">8 municipal categories tracked across city wards</p>
+        </div>
+      </div>
+
+      <div class="cat-list">
+        @for (cat of categoryBreakdown(); track cat.category) {
+          <div class="cat-item">
+            <div class="cat-top">
+              <span class="cat-name">{{ cat.category }}</span>
+              <span class="cat-meta">
+                @if (cat.critical > 0) {
+                  <span class="cat-crit">{{ cat.critical }} crit</span>
+                }
+                <strong class="cp-mono">{{ cat.count }}</strong>
+              </span>
+            </div>
+            <div class="cp-progress-track">
+              <div
+                class="cp-progress-fill"
+                [style.width.%]="cat.pct"
+                [style.background]="cat.critical > 0 ? '#0b1f3a' : '#0d9488'"
+              ></div>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="cp-card">
+    <div class="cp-card-header">
+      <div>
+        <h2 class="cp-card-title">Ward-Wise Complaint Distribution &amp; Civic Risk</h2>
+        <p class="cp-card-subtitle">Volume, critical alerts, and calculated ward risk across all 8 municipal wards</p>
+      </div>
+      <a routerLink="/analytics" class="cp-btn cp-btn-outline cp-btn-sm">Open Full Heatmap &rarr;</a>
+    </div>
+
+    <div class="ward-dist-grid">
+      @for (w of wardHeatmap(); track w.wardName) {
+        <a routerLink="/grievances" [queryParams]="{ ward: w.wardName }" class="ward-dist-item">
+          <div class="wd-top">
+            <span class="wd-code">{{ w.wardCode }}</span>
+            <span class="cp-mono wd-risk" [class.hot]="w.isHotspot">Risk {{ w.civicRiskScore }}</span>
+          </div>
+          <div class="wd-name">{{ w.wardName.split('—')[1]?.trim() }}</div>
+          <div class="cp-progress-track">
+            <div
+              class="cp-progress-fill"
+              [style.width.%]="(w.totalGrievances / maxWardVolume()) * 100"
+              [style.background]="w.isHotspot ? '#dc2626' : '#0d9488'"
+            ></div>
+          </div>
+          <div class="wd-foot">
+            <span>{{ w.totalGrievances }} reports</span>
+            <span>{{ w.criticalCount }} critical</span>
+          </div>
+        </a>
+      }
+    </div>
+  </section>
+</div>
+
+<app-grievance-detail-modal
+  [grievanceId]="selectedGrievanceId()"
+  (closed)="selectedGrievanceId.set(null)"
+/>

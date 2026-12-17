@@ -1,0 +1,69 @@
+.trend-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.toggle-group { display: inline-flex; background: var(--cp-surface-muted); border: 1px solid var(--cp-border); border-radius: 8px; padding: 2px; }
+.toggle-btn { border: none; background: transparent; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; color: var(--cp-text-secondary); cursor: pointer; }
+.toggle-btn.active { background: var(--cp-navy-900); color: #fff; }
+.legend-row { display: flex; align-items: center; gap: 12px; font-size: 0.76rem; color: var(--cp-text-secondary); }
+.legend-item { display: inline-flex; align-items: center; gap: 5px; }
+.dot { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
+.dot.navy { background: var(--cp-navy-900); }
+.dot.teal { background: var(--cp-teal-500); }
+.dot.red { background: var(--cp-critical); }
+
+.sentiment-widget { display: flex; align-items: center; gap: 18px; margin-bottom: 18px; flex-wrap: wrap; }
+.donut-ring {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.donut-hole {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.donut-score { font-family: var(--cp-font-mono); font-size: 1rem; font-weight: 700; color: var(--cp-navy-900); }
+.donut-label { font-size: 0.65rem; color: var(--cp-text-muted); }
+
+.sent-breakdown { flex: 1; display: flex; flex-direction: column; gap: 9px; min-width: 170px; }
+.sent-row { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; }
+.sent-dot { width: 9px; height: 9px; border-radius: 50%; }
+.sent-dot.dis { background: #b91c1c; }
+.sent-dot.neg { background: #ea580c; }
+.sent-dot.neu { background: #94a3b8; }
+.sent-dot.pos { background: #0d9488; }
+.sent-name { flex: 1; color: var(--cp-text-secondary); }
+.sent-pct { font-weight: 700; color: var(--cp-navy-900); }
+
+.emerging-mini { border-top: 1px solid var(--cp-border); padding-top: 14px; display: flex; flex-direction: column; gap: 9px; }
+.em-head { display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 700; color: var(--cp-navy-900); }
+.em-head a { color: var(--cp-teal-700); }
+.prio-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.row-reason { font-size: 0.72rem; color: var(--cp-text-muted); max-width: 280px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.em-item { display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px; background: var(--cp-surface-muted); border-radius: 8px; border: 1px solid var(--cp-border); }
+.em-spike { font-family: var(--cp-font-mono); font-size: 0.74rem; font-weight: 700; color: var(--cp-critical); background: var(--cp-critical-bg); padding: 2px 6px; border-radius: 6px; }
+.em-title { font-size: 0.78rem; font-weight: 700; color: var(--cp-navy-900); }
+.em-sub { font-size: 0.74rem; color: var(--cp-text-secondary); }
+
+.clickable-row { cursor: pointer; }
+.row-id { font-size: 0.73rem; font-weight: 700; color: var(--cp-teal-700); }
+.row-title { font-weight: 600; color: var(--cp-navy-900); max-width: 260px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row-ward, .row-officer { font-size: 0.8rem; color: var(--cp-text-secondary); white-space: nowrap; }
+
+.cat-list { display: flex; flex-direction: column; gap: 12px; }
+.cat-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; font-size: 0.82rem; }
+.cat-name { font-weight: 600; color: var(--cp-navy-900); }
+.cat-meta { display: inline-flex; align-items: center; gap: 8px; }
+.cat-crit { font-size: 0.72rem; font-weight: 600; color: var(--cp-critical); background: var(--cp-critical-bg); padding: 1px 7px; border-radius: 999px; }
+.wd-top { display: flex; justify-content: space-between; align-items: center; }
+.wd-code { font-weight: 700; font-size: 0.82rem; color: var(--cp-navy-900); }
+.wd-risk { font-size: 0.72rem; font-weight: 700; color: var(--cp-teal-700); background: var(--cp-teal-50); padding: 1px 7px; border-radius: 999px; }
+.wd-risk.hot { color: var(--cp-critical); background: var(--cp-critical-bg); }
+.wd-name { font-size: 0.76rem; color: var(--cp-text-secondary); }
+.wd-foot { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--cp-text-muted); }

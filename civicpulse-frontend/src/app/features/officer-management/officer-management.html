@@ -1,0 +1,306 @@
+<div class="cp-page">
+  <div class="cp-page-header">
+    <div>
+      <h1 class="cp-page-title">Government Officer &amp; Admin Console</h1>
+      <p class="cp-page-subtitle">
+        Manage municipal officers, department categories, workload capacity, and unassigned complaint dispatch.
+      </p>
+    </div>
+    @if (isAdmin()) {
+      <div class="cp-header-actions">
+        <button type="button" class="cp-btn cp-btn-outline cp-btn-sm" (click)="showAddOfficer.set(!showAddOfficer())">
+          + Add Officer
+        </button>
+        <button type="button" class="cp-btn cp-btn-outline cp-btn-sm" (click)="showAddCategory.set(!showAddCategory())">
+          + Add Category
+        </button>
+        <button type="button" class="cp-btn cp-btn-primary cp-btn-sm" (click)="resetDemo()">
+          Reset Demo Data
+        </button>
+      </div>
+    }
+  </div>
+
+  @if (adminFeedback()) {
+    <div class="cp-demo-banner">
+      <span>{{ adminFeedback() }}</span>
+      <button type="button" class="cp-btn cp-btn-ghost cp-btn-sm" (click)="adminFeedback.set(null)">Dismiss</button>
+    </div>
+  }
+
+  @if (showAddOfficer() && isAdmin()) {
+    <form class="cp-card" (ngSubmit)="addOfficer()">
+      <div class="cp-card-header">
+        <h2 class="cp-card-title">Add Municipal Officer</h2>
+      </div>
+      <div class="admin-form-grid">
+        <input class="cp-input" placeholder="Full Name *" [(ngModel)]="newOffName" name="offName" required />
+        <input class="cp-input" placeholder="Designation *" [(ngModel)]="newOffDesignation" name="offDesig" required />
+        <input class="cp-input" placeholder="Department *" [(ngModel)]="newOffDepartment" name="offDept" required />
+        <select class="cp-select" [(ngModel)]="newOffWard" name="offWard">
+          @for (w of wards; track w) {
+            <option [value]="w">{{ w }}</option>
+          }
+        </select>
+        <input class="cp-input" type="email" placeholder="Email *" [(ngModel)]="newOffEmail" name="offEmail" required />
+        <input class="cp-input" placeholder="Phone *" [(ngModel)]="newOffPhone" name="offPhone" required />
+      </div>
+      <div style="margin-top: 12px; display: flex; gap: 8px; justify-content: flex-end;">
+        <button type="button" class="cp-btn cp-btn-ghost cp-btn-sm" (click)="showAddOfficer.set(false)">Cancel</button>
+        <button type="submit" class="cp-btn cp-btn-teal cp-btn-sm">Save Officer</button>
+      </div>
+    </form>
+  }
+
+  @if (showAddCategory() && isAdmin()) {
+    <form class="cp-card" (ngSubmit)="addCategory()">
+      <div class="cp-card-header">
+        <h2 class="cp-card-title">Add Civic Category</h2>
+      </div>
+      <div class="admin-form-grid">
+        <input class="cp-input" placeholder="Category Name *" [(ngModel)]="newCatName" name="catName" required />
+        <input class="cp-input" placeholder="Department *" [(ngModel)]="newCatDept" name="catDept" required />
+        <input class="cp-input" type="number" placeholder="SLA Hours" [(ngModel)]="newCatSla" name="catSla" required />
+      </div>
+      <div style="margin-top: 12px; display: flex; gap: 8px; justify-content: flex-end;">
+        <button type="button" class="cp-btn cp-btn-ghost cp-btn-sm" (click)="showAddCategory.set(false)">Cancel</button>
+        <button type="submit" class="cp-btn cp-btn-teal cp-btn-sm">Save Category</button>
+      </div>
+    </form>
+  }
+
+  <section class="cp-grid-4">
+    <app-stat-card
+      label="Municipal Officers"
+      [value]="allOfficers().length"
+      subtitle="Across municipal departments"
+      accent="navy"
+      icon="inbox"
+    />
+    <app-stat-card
+      label="Avg SLA Compliance"
+      [value]="avgSlaPct() + '%'"
+      subtitle="On-time field resolution metric"
+      trend="Target >= 90%"
+      trendTone="positive"
+      accent="teal"
+      icon="check"
+    />
+    <app-stat-card
+      label="Unassigned Queue"
+      [value]="unassignedQueue().length"
+      subtitle="Awaiting officer dispatch"
+      accent="amber"
+      icon="spark"
+    />
+    <app-stat-card
+      label="Overloaded Officers"
+      [value]="overloadedCount()"
+      subtitle="At or above max case capacity"
+      accent="critical"
+      icon="alert"
+    />
+  </section>
+
+  <section class="cp-grid-main-side">
+    <div class="cp-card">
+      <div class="cp-card-header">
+        <div>
+          <h2 class="cp-card-title">Officer Directory &amp; Workload Capacity</h2>
+          <p class="cp-card-subtitle">Monitor active cases and field availability across departments</p>
+        </div>
+      </div>
+
+      <div class="officer-filters">
+        <input
+          type="search"
+          class="cp-input"
+          placeholder="Search officer name, ward, or role..."
+          [ngModel]="searchQuery()"
+          (ngModelChange)="searchQuery.set($event)"
+        />
+        <select
+          class="cp-select"
+          [ngModel]="departmentFilter()"
+          (ngModelChange)="departmentFilter.set($event)"
+        >
+          <option value="All">All Departments</option>
+          @for (d of departments(); track d) {
+            <option [value]="d">{{ d }}</option>
+          }
+        </select>
+        <select
+          class="cp-select"
+          [ngModel]="statusFilter()"
+          (ngModelChange)="statusFilter.set($event)"
+        >
+          <option value="All">All Statuses</option>
+          @for (s of officerStatuses; track s) {
+            <option [value]="s">{{ s }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="officer-grid">
+        @for (officer of filteredOfficers(); track officer.id) {
+          <article class="officer-card">
+            <div class="oc-top">
+              <div class="oc-identity">
+                <div class="oc-avatar">{{ officer.avatarInitials }}</div>
+                <div>
+                  <div class="oc-name">{{ officer.name }}</div>
+                  <div class="oc-role">{{ officer.designation }}</div>
+                </div>
+              </div>
+              @if (canUpdateStatus()) {
+                <select
+                  class="oc-status-select"
+                  [attr.data-status]="officer.status"
+                  [ngModel]="officer.status"
+                  (ngModelChange)="updateOfficerStatus(officer.id, $event)"
+                  [attr.aria-label]="'Status for ' + officer.name"
+                >
+                  @for (st of officerStatuses; track st) {
+                    <option [value]="st">{{ st }}</option>
+                  }
+                </select>
+              } @else {
+                <span class="cp-pill cp-pill-navy">{{ officer.status }}</span>
+              }
+            </div>
+
+            <div class="oc-dept">{{ officer.department }}</div>
+
+            <div class="oc-workload">
+              <div class="oc-wl-head">
+                <span>Active Caseload</span>
+                <span class="cp-mono">{{ officer.activeCases }} / {{ officer.maxCapacity }}</span>
+              </div>
+              <div class="cp-progress-track">
+                <div
+                  class="cp-progress-fill"
+                  [style.width.%]="workloadPct(officer.activeCases, officer.maxCapacity)"
+                  [style.background]="
+                    officer.activeCases >= officer.maxCapacity
+                      ? '#dc2626'
+                      : officer.activeCases >= officer.maxCapacity - 1
+                        ? '#d97706'
+                        : '#0d9488'
+                  "
+                ></div>
+              </div>
+            </div>
+
+            <div class="oc-metrics">
+              <div>
+                <span class="om-label">Resolved (Mo)</span>
+                <strong class="cp-mono">{{ officer.resolvedThisMonth }}</strong>
+              </div>
+              <div>
+                <span class="om-label">Avg Time</span>
+                <strong class="cp-mono">{{ officer.avgResolutionHours }}h</strong>
+              </div>
+              <div>
+                <span class="om-label">SLA Score</span>
+                <strong class="cp-mono">{{ officer.slaCompliancePct }}%</strong>
+              </div>
+            </div>
+
+            <div class="oc-wards">
+              @for (w of officer.wardCoverage; track w) {
+                <span class="ward-chip">{{ w.split('—')[0].trim() }}</span>
+              }
+            </div>
+          </article>
+        }
+      </div>
+    </div>
+
+    <aside class="cp-card dispatch-panel">
+      <div class="cp-card-header">
+        <div>
+          <h2 class="cp-card-title">Unassigned Dispatch Queue</h2>
+          <p class="cp-card-subtitle">
+            {{ isAdmin() ? 'Admin one-click officer routing' : 'Sign in as Administrator to dispatch unassigned complaints' }}
+          </p>
+        </div>
+        <span class="cp-pill cp-pill-demo">{{ unassignedQueue().length }} Pending</span>
+      </div>
+
+      <div class="dispatch-list">
+        @for (item of unassignedQueue(); track item.id) {
+          <div class="dispatch-item">
+            <div class="di-top">
+              <button type="button" class="di-id-btn cp-mono" (click)="selectedGrievanceId.set(item.id)">
+                {{ item.id }}
+              </button>
+              <app-urgency-badge [urgency]="item.urgency" [priorityScore]="item.priorityScore" />
+            </div>
+            <div class="di-title">{{ item.title }}</div>
+            <div class="di-meta">{{ item.department }} • {{ item.ward.split('—')[0].trim() }}</div>
+
+            @if (isAdmin()) {
+              <div class="di-actions">
+                <select
+                  class="cp-select di-select"
+                  [ngModel]="selectedOfficerFor(item.id, item.department)"
+                  (ngModelChange)="setQuickAssign(item.id, $event)"
+                  [attr.aria-label]="'Select officer for ' + item.id"
+                >
+                  @for (off of allOfficers(); track off.id) {
+                    <option [value]="off.id">
+                      {{ off.name }} ({{ off.activeCases }}/{{ off.maxCapacity }})
+                    </option>
+                  }
+                </select>
+                <button
+                  type="button"
+                  class="cp-btn cp-btn-teal cp-btn-sm"
+                  (click)="dispatchGrievance(item.id, item.department)"
+                >
+                  Assign
+                </button>
+              </div>
+            }
+          </div>
+        } @empty {
+          <div class="dispatch-empty">
+            All open grievances are currently assigned to field officers!
+          </div>
+        }
+      </div>
+
+      @if (categoriesList().length > 0) {
+        <div style="margin-top: 18px; border-top: 1px solid var(--cp-border); padding-top: 14px;">
+          <h3 style="font-size: 0.86rem; margin-bottom: 8px;">Managed Civic Categories ({{ categoriesList().length }})</h3>
+          <div style="display: flex; flex-direction: column; gap: 6px;">
+            @for (c of categoriesList(); track c.id) {
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.77rem; padding: 6px 8px; background: var(--cp-surface-muted); border-radius: 6px;">
+                <div>
+                  <strong>{{ c.name }}</strong>
+                  <span style="color: var(--cp-text-muted); margin-left: 6px;">{{ c.default_sla_hours }}h SLA</span>
+                </div>
+                @if (isAdmin()) {
+                  <button
+                    type="button"
+                    class="cp-btn cp-btn-ghost cp-btn-sm"
+                    style="padding: 2px 6px; font-size: 0.72rem;"
+                    (click)="deleteCategory(c.id, c.name)"
+                    title="Delete unused category"
+                  >
+                    &times;
+                  </button>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </aside>
+  </section>
+</div>
+
+<app-grievance-detail-modal
+  [grievanceId]="selectedGrievanceId()"
+  (closed)="selectedGrievanceId.set(null)"
+/>

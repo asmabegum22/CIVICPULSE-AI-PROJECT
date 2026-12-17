@@ -1,0 +1,203 @@
+<div class="cp-page">
+  <div class="cp-page-header">
+    <div>
+      <h1 class="cp-page-title">Community Intelligence, Risk &amp; Ward Heatmap</h1>
+      <p class="cp-page-subtitle">
+        Hotspot detection, transparent ward Civic Risk Scores (0-100), emerging issue alerts, and duplicate complaint clustering.
+      </p>
+    </div>
+    <a routerLink="/grievances" [queryParams]="{ ward: selectedWard() }" class="cp-btn cp-btn-outline">
+      Open {{ selectedWardRow().wardCode }} in Management &rarr;
+    </a>
+  </div>
+
+  <section class="cp-grid-3">
+    @for (trend of emergingTrends().slice(0, 3); track trend.id) {
+      <div class="cp-card trend-card" [attr.data-severity]="trend.severity">
+        <div class="trend-top">
+          <span class="cp-mono spike-pill">+{{ trend.spikePercent }}% Spike</span>
+          <app-urgency-badge [urgency]="trend.severity" />
+        </div>
+        <h3 class="trend-title">{{ trend.title }}</h3>
+        <div class="trend-meta">
+          <span>{{ trend.ward }}</span>
+          <span>•</span>
+          <span>{{ trend.reportCount }} reports</span>
+        </div>
+        <div class="trend-rec">{{ trend.recommendedAction }}</div>
+      </div>
+    }
+  </section>
+
+  <section class="cp-grid-main-side">
+    <div class="cp-card">
+      <div class="cp-card-header">
+        <div>
+          <h2 class="cp-card-title">Ward &times; Category Severity Heatmap</h2>
+          <p class="cp-card-subtitle">Click any ward row or spatial tile to inspect its Civic Risk Score and grievances</p>
+        </div>
+        <div class="heat-legend">
+          <span class="hl-item"><i class="hl-box heat-0"></i>0</span>
+          <span class="hl-item"><i class="hl-box heat-low"></i>Low</span>
+          <span class="hl-item"><i class="hl-box heat-medium"></i>Med</span>
+          <span class="hl-item"><i class="hl-box heat-high"></i>High</span>
+          <span class="hl-item"><i class="hl-box heat-critical"></i>Crit</span>
+        </div>
+      </div>
+
+      <div class="heatmap-scroll">
+        <table class="heatmap-table">
+          <thead>
+            <tr>
+              <th>Municipal Ward</th>
+              @for (cat of categories; track cat) {
+                <th>{{ shortCategory(cat) }}</th>
+              }
+              <th>Risk</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of wardHeatmap(); track row.wardName) {
+              <tr
+                [class.selected-row]="row.wardName === selectedWard()"
+                (click)="selectedWard.set(row.wardName)"
+              >
+                <td class="ward-col">
+                  <div class="w-short">
+                    {{ row.wardCode }}
+                    @if (row.isHotspot) {
+                      <span class="hotspot-tag">Hotspot</span>
+                    }
+                  </div>
+                  <div class="w-full">{{ row.wardName.split('—')[1]?.trim() }}</div>
+                </td>
+                @for (cell of row.cells; track cell.category) {
+                  <td>
+                    <button
+                      type="button"
+                      class="heat-cell"
+                      [ngClass]="cellIntensityClass(cell.count, cell.maxSeverity)"
+                      (click)="selectedWard.set(row.wardName); $event.stopPropagation()"
+                      [title]="row.wardCode + ' • ' + cell.category + ': ' + cell.count + ' issues'"
+                    >
+                      {{ cell.count }}
+                    </button>
+                  </td>
+                }
+                <td class="cp-mono total-col">{{ row.civicRiskScore }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="spatial-grid">
+        @for (row of wardHeatmap(); track row.wardName) {
+          <button
+            type="button"
+            class="ward-tile"
+            [class.active]="row.wardName === selectedWard()"
+            (click)="selectedWard.set(row.wardName)"
+          >
+            <div class="wt-top">
+              <span class="wt-code">{{ row.wardCode }}</span>
+              <span class="wt-risk cp-mono">Risk {{ row.civicRiskScore }}</span>
+            </div>
+            <div class="wt-name">{{ row.wardName.split('—')[1]?.trim() }}</div>
+            <div class="wt-stats">
+              <span>{{ row.totalGrievances }} issues • Sent {{ row.avgSentiment }}</span>
+              @if (row.criticalCount > 0) {
+                <span class="wt-crit">{{ row.criticalCount }} Crit</span>
+              }
+            </div>
+          </button>
+        }
+      </div>
+    </div>
+
+    <aside class="cp-card ward-inspector">
+      <div class="cp-card-header">
+        <div>
+          <h2 class="cp-card-title">{{ selectedWardRow().wardCode }} Civic Risk Intelligence</h2>
+          <p class="cp-card-subtitle">{{ selectedWard() }} • {{ selectedWardRow().zone }}</p>
+        </div>
+        <span class="cp-pill" [class.cp-pill-demo]="!selectedWardRow().isHotspot" [style.background]="selectedWardRow().isHotspot ? 'var(--cp-critical-bg)' : ''" [style.color]="selectedWardRow().isHotspot ? 'var(--cp-critical)' : ''">
+          {{ selectedWardRow().riskLevel }}
+        </span>
+      </div>
+
+      <div class="wi-kpis">
+        <div class="wi-box">
+          <span class="wi-label">Civic Risk Score</span>
+          <span class="wi-val cp-mono">{{ selectedWardRow().civicRiskScore }}/100</span>
+        </div>
+        <div class="wi-box">
+          <span class="wi-label">Avg Sentiment</span>
+          <span class="wi-val cp-mono">{{ selectedWardRow().avgSentiment }}</span>
+        </div>
+        <div class="wi-box span-2">
+          <span class="wi-label">Transparent Risk Formula</span>
+          <span class="wi-formula">{{ selectedWardRow().riskBreakdown }}</span>
+        </div>
+      </div>
+
+      <div class="wi-list-head">Ward Grievances ({{ selectedWardGrievances().length }})</div>
+      <div class="wi-list">
+        @for (item of selectedWardGrievances(); track item.id) {
+          <button
+            type="button"
+            class="wi-item"
+            (click)="selectedGrievanceId.set(item.id)"
+          >
+            <div class="wi-item-top">
+              <span class="cp-mono wi-id">{{ item.id }}</span>
+              <app-urgency-badge [urgency]="item.urgency" [priorityScore]="item.priorityScore" />
+            </div>
+            <div class="wi-item-title">{{ item.title }}</div>
+            <div class="wi-item-foot">
+              <span>{{ item.category }}</span>
+              <app-status-badge [status]="item.status" />
+            </div>
+          </button>
+        } @empty {
+          <div class="wi-empty">No grievances logged in this ward yet.</div>
+        }
+      </div>
+    </aside>
+  </section>
+
+  <section class="cp-card">
+    <div class="cp-card-header">
+      <div>
+        <h2 class="cp-card-title">Duplicate Complaint Clusters (Preserved Individually)</h2>
+        <p class="cp-card-subtitle">Related reports in the same ward &amp; category grouped to highlight widespread community impact without deleting citizen submissions</p>
+      </div>
+    </div>
+
+    <div class="cp-grid-2">
+      @for (cluster of duplicateClusters(); track cluster.clusterId) {
+        <div class="cluster-card">
+          <div class="cl-head">
+            <span class="cp-mono cl-id">{{ cluster.clusterId }} • {{ cluster.ward.split('—')[0].trim() }}</span>
+            <span class="cp-pill cp-pill-demo">{{ cluster.similarityPct }}% Similarity ({{ cluster.reportCount }} reports)</span>
+          </div>
+          <div class="cl-topic">{{ cluster.topicSummary }}</div>
+          <div class="cl-items">
+            @for (gid of cluster.grievanceIds; track gid; let i = $index) {
+              <button type="button" class="cl-link" (click)="selectedGrievanceId.set(gid)">
+                <span class="cp-mono">{{ gid }}</span> — {{ cluster.grievanceTitles[i] }}
+              </button>
+            }
+          </div>
+        </div>
+      } @empty {
+        <div class="wi-empty">No duplicate clusters detected across current reports.</div>
+      }
+    </div>
+  </section>
+</div>
+
+<app-grievance-detail-modal
+  [grievanceId]="selectedGrievanceId()"
+  (closed)="selectedGrievanceId.set(null)"
+/>

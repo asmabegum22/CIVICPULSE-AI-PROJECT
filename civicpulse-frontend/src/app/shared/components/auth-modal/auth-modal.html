@@ -1,0 +1,67 @@
+@if (open()) {
+  <div class="auth-backdrop" (click)="close()">
+    <div class="auth-dialog cp-card" (click)="$event.stopPropagation()" role="dialog" aria-label="Account sign in">
+      <div class="auth-head">
+        <div>
+          <span class="cp-pill cp-pill-demo">Role-Based Access</span>
+          <h2>{{ mode() === 'login' ? 'Sign In to CivicPulse AI' : 'Register Citizen Account' }}</h2>
+        </div>
+        <button type="button" class="close-x" (click)="close()" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="mode-tabs">
+        <button type="button" [class.active]="mode() === 'login'" (click)="mode.set('login')">Sign In</button>
+        <button type="button" [class.active]="mode() === 'register'" (click)="mode.set('register')">Citizen Sign Up</button>
+      </div>
+
+      @if (!backendOnline()) {
+        <div class="auth-error">
+          Backend API (<code>http://localhost:8000</code>) is offline. Start FastAPI first before signing in.
+        </div>
+      }
+
+      @if (mode() === 'login') {
+        <div class="demo-box">
+          <div class="demo-box-title">Development Demo Accounts (seeded via <code>run_seed.py</code>):</div>
+          <div class="demo-btns">
+            @for (acc of demoAccounts; track acc.email) {
+              <button type="button" class="cp-btn cp-btn-outline cp-btn-sm" (click)="fillDemoEmail(acc.email)">
+                {{ acc.label }}
+              </button>
+            }
+          </div>
+          <div class="demo-hint">
+            Enter the <code>DEMO_USER_PASSWORD</code> configured in <code>civicpulse-backend/.env</code> (default dev value documented in README).
+          </div>
+        </div>
+      }
+
+      <form class="auth-form" (ngSubmit)="submit()">
+        @if (mode() === 'register') {
+          <div class="cp-field">
+            <label class="cp-label" for="authName">Full Name</label>
+            <input id="authName" class="cp-input" type="text" [(ngModel)]="fullName" name="fullName" required />
+          </div>
+        }
+
+        <div class="cp-field">
+          <label class="cp-label" for="authEmail">Email Address</label>
+          <input id="authEmail" class="cp-input" type="email" [(ngModel)]="email" name="email" required />
+        </div>
+
+        <div class="cp-field">
+          <label class="cp-label" for="authPassword">Password</label>
+          <input id="authPassword" class="cp-input" type="password" [(ngModel)]="password" name="password" required minlength="6" />
+        </div>
+
+        @if (errorMsg()) {
+          <div class="auth-error">{{ errorMsg() }}</div>
+        }
+
+        <button type="submit" class="cp-btn cp-btn-teal" [disabled]="busy()">
+          {{ busy() ? 'Authenticating...' : (mode() === 'login' ? 'Sign In' : 'Create Citizen Account') }}
+        </button>
+      </form>
+    </div>
+  </div>
+}

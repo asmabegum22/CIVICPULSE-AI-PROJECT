@@ -1,0 +1,104 @@
+.stat-card {
+  background: var(--cp-surface);
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-radius-lg);
+  padding: 18px 20px;
+  box-shadow: var(--cp-shadow-xs);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-top: 3px solid var(--cp-navy-900);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--cp-shadow-sm);
+}
+
+.stat-card[data-accent='teal'] {
+  border-top-color: var(--cp-teal-600);
+}
+.stat-card[data-accent='critical'] {
+  border-top-color: var(--cp-critical);
+}
+.stat-card[data-accent='amber'] {
+  border-top-color: var(--cp-medium);
+}
+
+.stat-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.stat-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--cp-text-secondary);
+}
+
+.stat-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--cp-navy-50);
+  color: var(--cp-navy-800);
+}
+.stat-icon svg {
+  width: 18px;
+  height: 18px;
+}
+.stat-icon[data-accent='teal'] {
+  background: var(--cp-teal-50);
+  color: var(--cp-teal-700);
+}
+.stat-icon[data-accent='critical'] {
+  background: var(--cp-critical-bg);
+  color: var(--cp-critical);
+}
+.stat-icon[data-accent='amber'] {
+  background: var(--cp-medium-bg);
+  color: var(--cp-medium);
+}
+
+.stat-value-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.stat-value {
+  font-family: var(--cp-font-display);
+  font-size: 1.85rem;
+  font-weight: 800;
+  color: var(--cp-navy-900);
+  line-height: 1.1;
+}
+
+.stat-trend {
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--cp-surface-muted);
+  color: var(--cp-text-secondary);
+}
+.stat-trend[data-tone='positive'] {
+  background: var(--cp-success-bg);
+  color: var(--cp-success);
+}
+.stat-trend[data-tone='negative'] {
+  background: var(--cp-critical-bg);
+  color: var(--cp-critical);
+}
+
+.stat-subtitle {
+  font-size: 0.78rem;
+  color: var(--cp-text-muted);
+}

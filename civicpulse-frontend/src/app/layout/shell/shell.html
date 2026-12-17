@@ -1,0 +1,226 @@
+<div class="cp-shell" [class.sidebar-collapsed]="sidebarCollapsed()">
+  @if (mobileMenuOpen()) {
+    <div class="mobile-backdrop" (click)="toggleMobileMenu()"></div>
+  }
+
+  <aside class="cp-sidebar" [class.mobile-open]="mobileMenuOpen()">
+    <div class="brand-row">
+      <a routerLink="/dashboard" class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 28 28" fill="none">
+            <rect width="28" height="28" rx="8" fill="#0D9488"/>
+            <path d="M5 14h4l2.5-5.5L15 19.5 17.5 14H23" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        @if (!sidebarCollapsed()) {
+          <div class="brand-text">
+            <span class="brand-name">CivicPulse <span>AI</span></span>
+            <span class="brand-tag">Smart Civic Intelligence</span>
+          </div>
+        }
+      </a>
+      <button
+        type="button"
+        class="collapse-btn"
+        (click)="toggleSidebar()"
+        [attr.aria-label]="sidebarCollapsed() ? 'Expand sidebar' : 'Collapse sidebar'"
+      >
+        {{ sidebarCollapsed() ? '&raquo;' : '&laquo;' }}
+      </button>
+    </div>
+
+    <nav class="nav-scroll" aria-label="Primary navigation">
+      @for (sec of sections; track sec) {
+        <div class="nav-group">
+          @if (!sidebarCollapsed()) {
+            <div class="nav-section-label">{{ sec }}</div>
+          }
+          @for (item of itemsForSection(sec); track item.route) {
+            <a
+              [routerLink]="item.route"
+              routerLinkActive="active"
+              class="nav-link"
+              [title]="item.label"
+            >
+              <span class="nav-icon">
+                @switch (item.icon) {
+                  @case ('dashboard') {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="3" y="3" width="7" height="9" rx="1"/>
+                      <rect x="14" y="3" width="7" height="5" rx="1"/>
+                      <rect x="14" y="12" width="7" height="9" rx="1"/>
+                      <rect x="3" y="16" width="7" height="5" rx="1"/>
+                    </svg>
+                  }
+                  @case ('submit') {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="12" r="9"/>
+                      <line x1="12" y1="8" x2="12" y2="16"/>
+                      <line x1="8" y1="12" x2="16" y2="12"/>
+                    </svg>
+                  }
+                  @case ('list') {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <line x1="8" y1="6" x2="21" y2="6"/>
+                      <line x1="8" y1="12" x2="21" y2="12"/>
+                      <line x1="8" y1="18" x2="21" y2="18"/>
+                      <circle cx="4" cy="6" r="1"/>
+                      <circle cx="4" cy="12" r="1"/>
+                      <circle cx="4" cy="18" r="1"/>
+                    </svg>
+                  }
+                  @case ('ai') {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"/>
+                    </svg>
+                  }
+                  @case ('heatmap') {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/>
+                      <line x1="8" y1="2" x2="8" y2="18"/>
+                      <line x1="16" y1="6" x2="16" y2="22"/>
+                    </svg>
+                  }
+                  @case ('officers') {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                      <circle cx="9" cy="7" r="4"/>
+                      <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                      <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                    </svg>
+                  }
+                }
+              </span>
+              @if (!sidebarCollapsed()) {
+                <span class="nav-label">{{ item.label }}</span>
+                @if (item.route === '/grievances') {
+                  <span class="nav-count">{{ openActionCount() }}</span>
+                }
+              }
+            </a>
+          }
+        </div>
+      }
+    </nav>
+  </aside>
+
+  <div class="cp-main-col">
+    <header class="cp-topbar">
+      <div class="topbar-left">
+        <button
+          type="button"
+          class="mobile-menu-btn"
+          (click)="toggleMobileMenu()"
+          aria-label="Open navigation menu"
+        >
+          &#9776;
+        </button>
+        <div>
+          <div class="topbar-kicker">CivicPulse AI Municipal Portal</div>
+          <div class="topbar-title">{{ pageTitle() }}</div>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <form class="quick-search" (ngSubmit)="submitQuickSearch()">
+          <input
+            type="search"
+            class="search-input"
+            placeholder="Search ID, ward, keyword..."
+            [(ngModel)]="quickSearch"
+            name="quickSearch"
+          />
+          <button type="submit" class="search-go">Search</button>
+        </form>
+
+        <button
+          type="button"
+          class="demo-chip"
+          [class.offline-chip]="!backendOnline()"
+          (click)="reconnectBackend()"
+          [title]="backendOnline() ? 'Connected to FastAPI (' + databaseMode() + ')' : 'FastAPI unreachable — click to retry'"
+        >
+          {{ backendOnline() ? 'API Connected (' + databaseMode() + ')' : 'Offline Demo Fallback' }}
+        </button>
+
+        <div class="alert-wrap">
+          <button
+            type="button"
+            class="alert-btn"
+            (click)="toggleAlertsPopover()"
+            aria-label="Critical urgency alerts"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+            @if (criticalAlerts().length > 0) {
+              <span class="alert-count">{{ criticalAlerts().length }}</span>
+            }
+          </button>
+
+          @if (alertsPopoverOpen()) {
+            <div class="alerts-popover">
+              <div class="popover-head">
+                <span>Critical AI Escalations</span>
+                <a routerLink="/grievances" [queryParams]="{ urgency: 'Critical' }">View All</a>
+              </div>
+              <div class="popover-list">
+                @for (alert of criticalAlerts(); track alert.id) {
+                  <button
+                    type="button"
+                    class="popover-item"
+                    (click)="openAlertDetail(alert.id)"
+                  >
+                    <div class="pi-top">
+                      <span class="cp-mono pi-id">{{ alert.id }}</span>
+                      <app-urgency-badge [urgency]="alert.urgency" [priorityScore]="alert.priorityScore" />
+                    </div>
+                    <div class="pi-title">{{ alert.title }}</div>
+                    <div class="pi-ward">{{ alert.ward }}</div>
+                  </button>
+                } @empty {
+                  <div class="popover-empty">No open critical escalations.</div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+
+        <div class="user-chip">
+          <div class="user-avatar">{{ userInitials() }}</div>
+          <div class="user-meta">
+            <span class="user-name">{{ currentUser()?.full_name ?? 'Guest Citizen' }}</span>
+            <span class="user-role">{{ currentUser()?.role ?? 'Public Read / Submit' }}</span>
+          </div>
+          @if (isAuthenticated()) {
+            <button type="button" class="cp-btn cp-btn-outline cp-btn-sm" (click)="logout()">Sign Out</button>
+          } @else {
+            <button type="button" class="cp-btn cp-btn-primary cp-btn-sm" (click)="authModalOpen.set(true)">Sign In</button>
+          }
+        </div>
+      </div>
+    </header>
+
+    @if (loading()) {
+      <div class="sync-bar" role="status" aria-live="polite">
+        <div class="sync-bar-fill"></div>
+      </div>
+    }
+
+    <main class="cp-content-area">
+      <router-outlet />
+    </main>
+  </div>
+</div>
+
+<app-grievance-detail-modal
+  [grievanceId]="selectedAlertGrievanceId()"
+  (closed)="selectedAlertGrievanceId.set(null)"
+/>
+
+<app-auth-modal
+  [open]="authModalOpen()"
+  (closed)="authModalOpen.set(false)"
+  (authenticated)="onAuthenticated()"
+/>

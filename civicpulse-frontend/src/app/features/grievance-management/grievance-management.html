@@ -1,0 +1,284 @@
+<div class="cp-page">
+  <div class="cp-page-header">
+    <div>
+      <h1 class="cp-page-title">Grievance Management &amp; Triage</h1>
+      <p class="cp-page-subtitle">
+        Search, filter, inspect AI diagnostics, and assign municipal officers across {{ tabCounts().all }} tracked grievances.
+      </p>
+    </div>
+    <div class="cp-header-actions">
+      <button type="button" class="cp-btn cp-btn-outline" (click)="exportCsv()">Export CSV</button>
+      <a routerLink="/submit" class="cp-btn cp-btn-teal">+ New Grievance</a>
+    </div>
+  </div>
+
+  <div class="cp-card filter-card">
+    <div class="quick-tabs">
+      <button
+        type="button"
+        class="tab-pill"
+        [class.active]="quickTab() === 'all'"
+        (click)="quickTab.set('all')"
+      >
+        All Issues <span class="cp-mono">{{ tabCounts().all }}</span>
+      </button>
+      <button
+        type="button"
+        class="tab-pill"
+        [class.active]="quickTab() === 'critical'"
+        (click)="quickTab.set('critical')"
+      >
+        Critical <span class="cp-mono">{{ tabCounts().critical }}</span>
+      </button>
+      <button
+        type="button"
+        class="tab-pill"
+        [class.active]="quickTab() === 'unassigned'"
+        (click)="quickTab.set('unassigned')"
+      >
+        Unassigned Queue <span class="cp-mono">{{ tabCounts().unassigned }}</span>
+      </button>
+      <button
+        type="button"
+        class="tab-pill"
+        [class.active]="quickTab() === 'resolved'"
+        (click)="quickTab.set('resolved')"
+      >
+        Resolved <span class="cp-mono">{{ tabCounts().resolved }}</span>
+      </button>
+      @if (currentUser()) {
+        <button
+          type="button"
+          class="tab-pill"
+          [class.active]="quickTab() === 'mine'"
+          (click)="quickTab.set('mine')"
+        >
+          {{ currentUser()?.role === 'Municipal Officer' ? 'Assigned to Me' : 'My Complaints' }}
+          <span class="cp-mono">{{ tabCounts().mine }}</span>
+        </button>
+      }
+    </div>
+
+    <div class="filters-grid">
+      <div class="cp-field search-col">
+        <label class="cp-label" for="gmSearch">Search Grievances</label>
+        <input
+          id="gmSearch"
+          type="search"
+          class="cp-input"
+          placeholder="Search ID, title, citizen, keyword, street..."
+          [ngModel]="searchQuery()"
+          (ngModelChange)="searchQuery.set($event)"
+        />
+      </div>
+
+      <div class="cp-field">
+        <label class="cp-label" for="gmCategory">Category</label>
+        <select
+          id="gmCategory"
+          class="cp-select"
+          [ngModel]="selectedCategory()"
+          (ngModelChange)="selectedCategory.set($event)"
+        >
+          <option value="All">All Categories</option>
+          @for (c of categories; track c) {
+            <option [value]="c">{{ c }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="cp-field">
+        <label class="cp-label" for="gmUrgency">Urgency</label>
+        <select
+          id="gmUrgency"
+          class="cp-select"
+          [ngModel]="selectedUrgency()"
+          (ngModelChange)="selectedUrgency.set($event)"
+        >
+          <option value="All">All Urgencies</option>
+          @for (u of urgencies; track u) {
+            <option [value]="u">{{ u }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="cp-field">
+        <label class="cp-label" for="gmStatus">Status</label>
+        <select
+          id="gmStatus"
+          class="cp-select"
+          [ngModel]="selectedStatus()"
+          (ngModelChange)="selectedStatus.set($event)"
+        >
+          <option value="All">All Statuses</option>
+          @for (s of statuses; track s) {
+            <option [value]="s">{{ s }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="cp-field">
+        <label class="cp-label" for="gmSentiment">Sentiment</label>
+        <select
+          id="gmSentiment"
+          class="cp-select"
+          [ngModel]="selectedSentiment()"
+          (ngModelChange)="selectedSentiment.set($event)"
+        >
+          <option value="All">All Sentiments</option>
+          @for (sent of sentiments; track sent) {
+            <option [value]="sent">{{ sent }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="cp-field">
+        <label class="cp-label" for="gmWard">Ward</label>
+        <select
+          id="gmWard"
+          class="cp-select"
+          [ngModel]="selectedWard()"
+          (ngModelChange)="selectedWard.set($event)"
+        >
+          <option value="All">All Wards</option>
+          @for (w of wards; track w) {
+            <option [value]="w">{{ w }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="cp-field">
+        <label class="cp-label" for="gmSort">Sort Order</label>
+        <select
+          id="gmSort"
+          class="cp-select"
+          [ngModel]="sortBy()"
+          (ngModelChange)="sortBy.set($event)"
+        >
+          <option value="priority">AI Priority (Highest)</option>
+          <option value="newest">Newest First</option>
+          <option value="upvotes">Most Endorsed</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="results-bar">
+      <span>
+        Showing <strong>{{ filteredGrievances().length }}</strong> matching grievances (Demo Dataset)
+      </span>
+      <button type="button" class="cp-btn cp-btn-ghost cp-btn-sm" (click)="clearFilters()">
+        Reset All Filters
+      </button>
+    </div>
+  </div>
+
+  <div class="cp-card desktop-table-card">
+    <div class="cp-table-wrap">
+      <table class="cp-table">
+        <thead>
+          <tr>
+            <th>Tracking ID &amp; Summary</th>
+            <th>Category &amp; Ward</th>
+            <th>Urgency &amp; Priority</th>
+            <th>Sentiment</th>
+            <th>Status</th>
+            <th>Assigned Officer</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of filteredGrievances(); track item.id) {
+            <tr>
+              <td class="summary-cell">
+                <div class="cp-mono id-text">{{ item.id }}</div>
+                <div class="title-text">{{ item.title }}</div>
+                <div class="kw-inline">
+                  @for (kw of item.keywords.slice(0, 3); track kw) {
+                    <span>#{{ kw }}</span>
+                  }
+                </div>
+              </td>
+              <td>
+                <div class="cat-text">{{ item.category }}</div>
+                <div class="ward-text">{{ item.ward }}</div>
+              </td>
+              <td>
+                <app-urgency-badge [urgency]="item.urgency" [priorityScore]="item.priorityScore" />
+              </td>
+              <td>
+                <app-sentiment-pill [sentiment]="item.sentiment" [score]="item.sentimentScore" />
+              </td>
+              <td>
+                @if (canUpdateStatus()) {
+                  <select
+                    class="inline-status"
+                    [ngModel]="item.status"
+                    (ngModelChange)="updateStatus(item.id, $event)"
+                    [attr.aria-label]="'Update status for ' + item.id"
+                  >
+                    @for (st of statuses; track st) {
+                      <option [value]="st">{{ st }}</option>
+                    }
+                  </select>
+                } @else {
+                  <app-status-badge [status]="item.status" />
+                }
+              </td>
+              <td class="officer-cell">{{ officerName(item.assignedOfficerId, item.assignedOfficerName) }}</td>
+              <td>
+                <button
+                  type="button"
+                  class="cp-btn cp-btn-outline cp-btn-sm"
+                  (click)="selectedGrievanceId.set(item.id)"
+                >
+                  Inspect
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="7" class="empty-state">
+                No grievances match your current filters. Try resetting filters.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (actionError()) {
+      <div class="cp-error-text" style="margin-top: 10px;">{{ actionError() }}</div>
+    }
+  </div>
+
+  <div class="mobile-cards">
+    @for (item of filteredGrievances(); track item.id) {
+      <article class="cp-card m-card">
+        <div class="m-top">
+          <span class="cp-mono id-text">{{ item.id }}</span>
+          <app-urgency-badge [urgency]="item.urgency" [priorityScore]="item.priorityScore" />
+        </div>
+        <h3 class="m-title">{{ item.title }}</h3>
+        <div class="ward-text">{{ item.category }} • {{ item.ward }}</div>
+        <div class="m-badges">
+          <app-status-badge [status]="item.status" />
+          <app-sentiment-pill [sentiment]="item.sentiment" [score]="item.sentimentScore" />
+        </div>
+        <div class="m-foot">
+          <span class="officer-cell">{{ officerName(item.assignedOfficerId, item.assignedOfficerName) }}</span>
+          <button
+            type="button"
+            class="cp-btn cp-btn-primary cp-btn-sm"
+            (click)="selectedGrievanceId.set(item.id)"
+          >
+            Inspect &amp; Assign
+          </button>
+        </div>
+      </article>
+    }
+  </div>
+</div>
+
+<app-grievance-detail-modal
+  [grievanceId]="selectedGrievanceId()"
+  (closed)="selectedGrievanceId.set(null)"
+/>

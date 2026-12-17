@@ -1,0 +1,75 @@
+.filter-card { display: flex; flex-direction: column; gap: 14px; }
+.quick-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.tab-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--cp-border-strong);
+  background: var(--cp-surface);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--cp-text-secondary);
+  cursor: pointer;
+}
+.tab-pill.active {
+  background: var(--cp-navy-900);
+  color: #fff;
+  border-color: var(--cp-navy-900);
+}
+
+.filters-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.search-col { grid-column: span 2; }
+@media (max-width: 1080px) {
+  .filters-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .filters-grid { grid-template-columns: 1fr; }
+  .search-col { grid-column: span 1; }
+}
+
+.results-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.82rem;
+  color: var(--cp-text-secondary);
+  border-top: 1px solid var(--cp-border);
+  padding-top: 10px;
+}
+
+.summary-cell { max-width: 310px; }
+.id-text { font-size: 0.74rem; font-weight: 700; color: var(--cp-teal-700); }
+.title-text { font-weight: 600; color: var(--cp-navy-900); margin: 2px 0; }
+.kw-inline { display: flex; flex-wrap: wrap; gap: 6px; font-family: var(--cp-font-mono); font-size: 0.69rem; color: var(--cp-text-muted); }
+.cat-text { font-weight: 600; color: var(--cp-navy-900); font-size: 0.82rem; }
+.ward-text { font-size: 0.76rem; color: var(--cp-text-muted); }
+.officer-cell { font-size: 0.8rem; color: var(--cp-text-secondary); white-space: nowrap; }
+
+.inline-status {
+  padding: 5px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--cp-border-strong);
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: var(--cp-surface-muted);
+  color: var(--cp-navy-900);
+}
+
+.empty-state { text-align: center; padding: 28px; color: var(--cp-text-muted); }
+
+.mobile-cards { display: none; flex-direction: column; gap: 12px; }
+.m-card { display: flex; flex-direction: column; gap: 8px; }
+.m-top, .m-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.m-title { font-size: 0.96rem; }
+.m-badges { display: flex; flex-wrap: wrap; gap: 8px; }
+
+@media (max-width: 860px) {
+  .desktop-table-card { display: none; }
+  .mobile-cards { display: flex; }
+}
