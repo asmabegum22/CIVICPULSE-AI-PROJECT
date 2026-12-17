@@ -55,7 +55,7 @@ export class AuthModalComponent {
     } catch (err: any) {
       if (err?.status === 0) {
         this.errorMsg.set(
-          'Cannot reach the FastAPI backend at http://https://civicpulse-ai-project.onrender.com. Start the backend server and database first.'
+          'Cannot reach the FastAPI backend at https://civicpulse-ai-project.onrender.com. Start the backend server and database first.'
         );
       } else {
         this.errorMsg.set(
