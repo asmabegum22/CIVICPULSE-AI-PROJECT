@@ -28,6 +28,10 @@
   gap: 12px;
 }
 .so-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 520px) {
+  .so-row { grid-template-columns: 1fr; }
+  .tier-row { flex-wrap: wrap; }
+}
 .so-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--cp-text-muted); }
 .so-val { font-size: 0.88rem; font-weight: 700; color: var(--cp-navy-900); margin-top: 2px; }
 .so-reason {

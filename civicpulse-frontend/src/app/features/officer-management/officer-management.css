@@ -29,7 +29,7 @@
   flex-direction: column;
   gap: 11px;
 }
-.oc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.oc-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 10px; }
 .oc-identity { display: flex; align-items: center; gap: 10px; }
 .oc-avatar {
   width: 38px;
@@ -92,6 +92,6 @@
 .di-id-btn { border: none; background: transparent; padding: 0; font-size: 0.76rem; font-weight: 700; color: var(--cp-teal-700); cursor: pointer; text-decoration: underline; }
 .di-title { font-size: 0.85rem; font-weight: 600; color: var(--cp-navy-900); }
 .di-meta { font-size: 0.74rem; color: var(--cp-text-muted); }
-.di-actions { display: flex; gap: 8px; align-items: center; margin-top: 2px; }
-.di-select { padding: 6px 9px; font-size: 0.78rem; }
+.di-actions { display: flex; gap: 8px; align-items: center; margin-top: 2px; flex-wrap: wrap; }
+.di-select { padding: 6px 9px; font-size: 0.78rem; flex: 1; min-width: 150px; }
 .dispatch-empty { padding: 24px 12px; text-align: center; font-size: 0.84rem; color: var(--cp-teal-700); background: var(--cp-teal-50); border-radius: 10px; }

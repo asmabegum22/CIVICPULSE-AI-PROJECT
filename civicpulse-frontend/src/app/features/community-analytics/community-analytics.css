@@ -22,6 +22,10 @@
 .wt-stats { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--cp-text-muted); margin-top: 2px; }
 .ward-inspector { align-self: start; }
 .wi-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+@media (max-width: 480px) {
+  .wi-kpis { grid-template-columns: 1fr; }
+  .wi-box.span-2 { grid-column: span 1; }
+}
 .wi-box { padding: 10px; border-radius: 8px; background: var(--cp-surface-muted); border: 1px solid var(--cp-border); display: flex; flex-direction: column; gap: 2px; }
 .wi-box.span-2 { grid-column: span 2; }
 .wi-label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--cp-text-muted); }

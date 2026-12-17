@@ -48,6 +48,7 @@
   border-radius: var(--cp-radius-md);
 }
 .preview-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 520px) { .preview-split { grid-template-columns: 1fr; } }
 .pv-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--cp-text-muted); }
 .pv-cat { margin-top: 4px; font-family: var(--cp-font-display); font-size: 1.05rem; font-weight: 700; color: var(--cp-navy-900); }
 .pv-dept, .pv-sub { margin-top: 4px; font-size: 0.78rem; color: var(--cp-text-secondary); }

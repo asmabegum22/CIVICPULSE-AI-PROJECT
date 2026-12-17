@@ -236,7 +236,7 @@
         <input
           type="search"
           class="cp-input"
-          style="width: 220px; padding: 6px 10px;"
+          style="width: min(220px, 100%); flex: 1; min-width: 150px; padding: 6px 10px;"
           placeholder="Track by ID (e.g. CP-2026-1001)"
           [ngModel]="trackerSearch()"
           (ngModelChange)="trackerSearch.set($event)"
